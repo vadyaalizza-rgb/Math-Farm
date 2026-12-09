@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Math Farm – Petualangan Barisan dan Deret</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wood-dark: #5c3317;
+            --wood-mid: #8b5a2b;
+            --wood-light: #c18c5d;
+            --cream-bg: #fff9e6;
+            --grass-light: #8ed953;
+            --grass-dark: #6ab035;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        input, textarea {
+            user-select: text;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #5cc6ff 0%, #a8e4ff 55%, #8ed953 55%, #6ab035 100%);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            color: #3d2412;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Wood & Paper UI Panels (Hay Day Style) */
+        .wood-panel {
+            background: linear-gradient(180deg, #a86b38 0%, #834d22 100%);
+            border: 4px solid #4e2a0f;
+            box-shadow: inset 0 3px 0 rgba(255,255,255,0.28), 0 6px 0 #3a1d08, 0 10px 18px rgba(0,0,0,0.25);
+            border-radius: 22px;
+        }
+
+        .parchment-panel {
+            background: #fff9e6;
+            border: 3px solid #d4b475;
+            box-shadow: inset 0 2px 6px rgba(180, 140, 70, 0.2), 0 4px 10px rgba(0,0,0,0.12);
+            border-radius: 18px;
+        }
+
+        .game-btn {
+            transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s;
+            cursor: pointer;
+            position: relative;
+        }
+        .game-btn:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(3px) scale(0.97);
+        }
+        .game-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, #7be639 0%, #4cb814 100%);
+            border: 3px solid #2b6e08;
+            box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 4px 0 #2b6e08;
+            color: white;
+            text-shadow: 0 2px 0 #2b6e08;
+        }
+
+        .btn-amber {
+            background: linear-gradient(180deg, #ffd43b 0%, #f59f00 100%);
+            border: 3px solid #9c5d00;
+            box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 4px 0 #9c5d00;
+            color: #4a2800;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+        }
+
+        .btn-blue {
+            background: linear-gradient(180deg, #4dabf7 0%, #1c7ed6 100%);
+            border: 3px solid #104a85;
+            box-shadow: inset 0 3px 0 rgba(255,255,255,0.4), 0 4px 0 #104a85;
+            color: white;
+            text-shadow: 0 2px 0 #104a85;
+        }
+
+        /* Animations */
+        @keyframes floatCloud {
+            0% { transform: translateX(-120px); }
+            100% { transform: translateX(110vw); }
+        }
+        .cloud-anim-1 { animation: floatCloud 38s linear infinite; }
+        .cloud-anim-2 { animation: floatCloud 52s linear infinite; animation-delay: -18s; }
+        .cloud-anim-3 { animation: floatCloud 44s linear infinite; animation-delay: -8s; }
+
+        @keyframes spinWindmill {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .windmill-blades {
+            transform-origin: 50px 50px;
+            animation: spinWindmill 9s linear infinite;
+        }
+
+        @keyframes bounceCrop {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-6px) scale(1.06); }
+        }
+        .crop-ready {
+            animation: bounceCrop 1.6s ease-in-out infinite;
+        }
+
+        @keyframes animalWiggle {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(4px) rotate(3deg); }
+            75% { transform: translateX(-4px) rotate(-3deg); }
+        }
+        .animal-idle {
+            animation: animalWiggle 3s ease-in-out infinite;
+        }
+
+        @keyframes floatParticle {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            60% { opacity: 1; transform: translateY(-45px) scale(1.15); }
+            100% { opacity: 0; transform: translateY(-75px) scale(0.95); }
+        }
+        .floating-reward {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            animation: floatParticle 1.4s ease-out forwards;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.45);
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(92, 51, 23, 0.15); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #a86b38; border-radius: 10px; border: 2px solid #fff9e6; }
+
+        /* Responsive Portrait vs Landscape Architecture */
+        #app-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* Portrait Mode (Mobile Vertical) */
+        @media (orientation: portrait) {
+            #main-workspace {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                overflow-y: auto;
+                padding: 8px 10px 84px 10px;
+                gap: 10px;
+            }
+            #bottom-nav-portrait {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 40;
+            }
+            #side-panel-landscape {
+                display: none;
+            }
+            .farm-grid-container {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* Landscape Mode (Horizontal Mobile / Tablet / Desktop) */
+        @media (orientation: landscape) {
+            #app-shell {
+                flex-direction: row;
+            }
+            #top-hud-portrait {
+                display: none;
+            }
+            #bottom-nav-portrait {
+                display: none;
+            }
+            #main-workspace {
+                flex: 1;
+                height: 100%;
+                overflow-y: auto;
+                padding: 12px 14px;
+            }
+            #side-panel-landscape {
+                display: flex;
+                flex-direction: column;
+                width: 310px;
+                min-width: 280px;
+                max-width: 34vw;
+                height: 100%;
+                padding: 10px;
+                gap: 10px;
+                background: rgba(62, 32, 11, 0.35);
+                backdrop-filter: blur(4px);
+                border-left: 3px solid rgba(78, 42, 15, 0.5);
+                overflow-y: auto;
+            }
+            .farm-grid-container {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        /* Soil Plot Styling */
+        .soil-plot {
+            background: repeating-linear-gradient(
+                -15deg,
+                #8d5524,
+                #8d5524 12px,
+                #754319 12px,
+                #754319 24px
+            );
+            border: 4px solid #59300e;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.35), 0 4px 0 #422208;
+            border-radius: 18px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .soil-plot:hover {
+            transform: scale(1.02);
+        }
+        .soil-locked {
+            background: repeating-linear-gradient(
+                45deg,
+                #7b8a6e,
+                #7b8a6e 12px,
+                #68785c 12px,
+                #68785c 24px
+            );
+            border: 4px dashed #4a5740;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background Sky & Scenery -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- Sun -->
+        <div class="absolute top-6 right-10 w-20 h-20 rounded-full bg-yellow-300 shadow-[0_0_45px_#fde047] opacity-90"></div>
+        <!-- Clouds -->
+        <svg class="cloud-anim-1 absolute top-8 left-0 w-32 h-16 opacity-90" viewBox="0 0 120 60">
+            <path d="M25,48 H95 A18,18 0 0,0 95,14 A22,22 0 0,0 55,10 A20,20 0 0,0 25,20 A14,14 0 0,0 25,48 Z" fill="#ffffff"/>
+        </svg>
+        <svg class="cloud-anim-2 absolute top-20 left-0 w-40 h-20 opacity-80" viewBox="0 0 120 60">
+            <path d="M25,48 H95 A18,18 0 0,0 95,14 A22,22 0 0,0 55,10 A20,20 0 0,0 25,20 A14,14 0 0,0 25,48 Z" fill="#ffffff"/>
+        </svg>
+        <svg class="cloud-anim-3 absolute top-12 left-0 w-28 h-14 opacity-75" viewBox="0 0 120 60">
+            <path d="M25,48 H95 A18,18 0 0,0 95,14 A22,22 0 0,0 55,10 A20,20 0 0,0 25,20 A14,14 0 0,0 25,48 Z" fill="#ffffff"/>
+        </svg>
+        <!-- Rolling Hills -->
+        <svg class="absolute bottom-0 left-0 w-full h-1/2" preserveAspectRatio="none" viewBox="0 0 1440 320">
+            <path fill="#7bc943" d="M0,160 C320,80 540,220 900,140 C1180,80 1320,150 1440,120 L1440,320 L0,320 Z"></path>
+            <path fill="#65b332" d="M0,220 C420,150 760,280 1120,190 C1280,150 1380,190 1440,180 L1440,320 L0,320 Z"></path>
+        </svg>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 1: WELCOME SCREEN (TUJUAN PEMBELAJARAN & INPUT NAMA) -->
+    <!-- ========================================================= -->
+    <div id="welcome-screen" class="relative z-30 min-h-screen flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="wood-panel max-w-4xl w-full p-4 sm:p-7 text-white">
+            <!-- Header Banner -->
+            <div class="text-center mb-4">
+                <div class="inline-flex items-center gap-2 bg-amber-400 text-amber-950 font-extrabold px-4 py-1 rounded-full border-2 border-amber-700 text-xs sm:text-sm mb-2 shadow">
+                    <span>🌾 MATEMATIKA SMA • BARISAN & DERET ARITMATIKA</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-wide text-yellow-300 drop-shadow-[0_3px_0_#4e2a0f]">
+                    Math Farm
+                </h1>
+                <p class="text-base sm:text-xl font-bold text-amber-100">Petualangan Barisan dan Deret</p>
+            </div>
+
+            <!-- Main Content Grid (Responsive) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
+                <!-- Left Column: Cartoon Farm Illustration & Learning Objectives -->
+                <div class="parchment-panel p-4 text-amber-950 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 border-b-2 border-amber-300 pb-2 mb-3">
+                            <span class="text-2xl">🎯</span>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-amber-900">Tujuan Pembelajaran</h2>
+                        </div>
+                        <ul class="space-y-2.5 text-sm sm:text-base font-bold text-stone-700">
+                            <li class="flex items-start gap-2.5 bg-amber-100/80 p-2 rounded-xl border border-amber-200">
+                                <span class="bg-green-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shrink-0 mt-0.5">1</span>
+                                <span>Memahami pengertian <strong>barisan dan deret aritmatika</strong> melalui pola pertumbuhan tanaman.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5 bg-amber-100/80 p-2 rounded-xl border border-amber-200">
+                                <span class="bg-green-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shrink-0 mt-0.5">2</span>
+                                <span>Menentukan <strong>beda (b)</strong>, <strong>suku pertama (a)</strong>, dan <strong>suku ke-n (Uₙ)</strong>.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5 bg-amber-100/80 p-2 rounded-xl border border-amber-200">
+                                <span class="bg-green-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shrink-0 mt-0.5">3</span>
+                                <span>Menghitung <strong>jumlah n suku pertama</strong> deret aritmatika (<strong>Sₙ</strong>).</span>
+                            </li>
+                            <li class="flex items-start gap-2.5 bg-amber-100/80 p-2 rounded-xl border border-amber-200">
+                                <span class="bg-green-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shrink-0 mt-0.5">4</span>
+                                <span>Menerapkan konsep barisan dan deret aritmatika dalam <strong>kehidupan sehari-hari</strong>.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Mini Cartoon Farm Scene SVG -->
+                    <div class="mt-4 bg-sky-200 rounded-2xl border-2 border-amber-400 overflow-hidden relative h-28 flex items-end justify-between px-4 pt-2">
+                        <div class="absolute inset-x-0 bottom-0 h-8 bg-green-500"></div>
+                        <!-- Red Barn -->
+                        <svg class="w-20 h-20 relative z-10" viewBox="0 0 100 100">
+                            <polygon points="10,45 50,12 90,45" fill="#b91c1c" stroke="#450a0a" stroke-width="3"/>
+                            <rect x="18" y="45" width="64" height="48" fill="#dc2626" stroke="#450a0a" stroke-width="3"/>
+                            <rect x="36" y="58" width="28" height="35" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>
+                            <line x1="36" y1="58" x2="64" y2="93" stroke="#78350f" stroke-width="2.5"/>
+                            <line x1="64" y1="58" x2="36" y2="93" stroke="#78350f" stroke-width="2.5"/>
+                            <rect x="42" y="26" width="16" height="14" fill="#fef08a" stroke="#78350f" stroke-width="2"/>
+                        </svg>
+                        <!-- Farmer & Animals -->
+                        <div class="relative z-10 flex items-end gap-2 pb-1 text-3xl sm:text-4xl">
+                            <span class="animal-idle" title="Ayam">🐔</span>
+                            <span title="Petani">👨‍🌾</span>
+                            <span class="animal-idle" style="animation-delay:0.8s" title="Sapi">🐄</span>
+                        </div>
+                        <!-- Windmill -->
+                        <svg class="w-20 h-24 relative z-10" viewBox="0 0 100 115">
+                            <polygon points="36,110 44,48 56,48 64,110" fill="#d97706" stroke="#451a03" stroke-width="3"/>
+                            <g class="windmill-blades">
+                                <rect x="47" y="8" width="6" height="84" rx="3" fill="#fef3c7" stroke="#78350f" stroke-width="2"/>
+                                <rect x="8" y="47" width="84" height="6" rx="3" fill="#fef3c7" stroke="#78350f" stroke-width="2"/>
+                                <circle cx="50" cy="50" r="7" fill="#b91c1c"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Right Column: Player Name Input & Start Game -->
+                <div class="parchment-panel p-5 text-amber-950 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 border-b-2 border-amber-300 pb-2 mb-4">
+                            <span class="text-2xl">🪪</span>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-amber-900">Pendaftaran Petani Baru</h2>
+                        </div>
+
+                        <label for="player-name-input" class="block text-sm font-extrabold text-amber-900 mb-1.5">
+                            Masukkan Nama Petani:
+                        </label>
+                        <input
+                            type="text"
+                            id="player-name-input"
+                            maxlength="22"
+                            placeholder="Ketik namamu di sini..."
+                            class="w-full px-4 py-3 rounded-xl border-3 border-amber-500 bg-white text-amber-950 font-extrabold text-base sm:text-lg focus:outline-none focus:ring-4 focus:ring-amber-300 shadow-inner"
+                            oninput="handleNameInput(this.value)"
+                        />
+
+                        <!-- Personal Greeting Box -->
+                        <div class="mt-4 bg-gradient-to-r from-green-100 to-emerald-100 border-2 border-green-400 rounded-2xl p-4 shadow-sm">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-300 border-2 border-amber-600 flex items-center justify-center text-2xl shrink-0 shadow">
+                                    👩‍🌾
+                                </div>
+                                <div>
+                                    <p class="text-xs font-extrabold uppercase tracking-wider text-green-700">Sapaan Lahan:</p>
+                                    <p id="personal-greeting" class="text-base sm:text-lg font-extrabold text-green-950 leading-snug">
+                                        Selamat datang di Math Farm, Petani Hebat!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Guide Pills -->
+                        <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs font-extrabold">
+                            <div class="bg-amber-100 p-2 rounded-xl border border-amber-300">
+                                <div class="text-xl mb-0.5">📖</div>
+                                <div>Buku Panduan</div>
+                            </div>
+                            <div class="bg-amber-100 p-2 rounded-xl border border-amber-300">
+                                <div class="text-xl mb-0.5">🌽</div>
+                                <div>12 Misi Panen</div>
+                            </div>
+                            <div class="bg-amber-100 p-2 rounded-xl border border-amber-300">
+                                <div class="text-xl mb-0.5">🏆</div>
+                                <div>Bangun Kebun</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 space-y-2">
+                        <button onclick="startGame()" class="game-btn btn-green w-full py-3.5 px-6 rounded-2xl font-display text-xl sm:text-2xl font-bold tracking-wide flex items-center justify-center gap-2">
+                            <span>🚜</span>
+                            <span>Mulai Bermain</span>
+                        </button>
+                        <p id="saved-progress-hint" class="hidden text-center text-xs font-bold text-amber-800">
+                            ✨ Progres tersimpan ditemukan! Klik Mulai Bermain untuk melanjutkan.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 2: MAIN GAME SHELL (RESPONSIVE PORTRAIT & LANDSCAPE) -->
+    <!-- ========================================================= -->
+    <div id="app-shell" class="hidden relative z-20">
+
+        <!-- TOP HUD FOR PORTRAIT MODE -->
+        <header id="top-hud-portrait" class="wood-panel rounded-none rounded-b-2xl border-t-0 border-x-0 px-3 py-2 text-white shrink-0 z-30">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Player & Level -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-amber-300 border-2 border-amber-900 flex items-center justify-center text-xl shrink-0 shadow">
+                        🧑‍🌾
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span id="hud-name-p" class="font-extrabold text-sm truncate text-yellow-200">Petani</span>
+                            <span class="bg-blue-600 border border-blue-300 text-[10px] font-black px-1.5 py-0.5 rounded-md">Lv.<span id="hud-level-p">1</span></span>
+                        </div>
+                        <!-- XP Bar -->
+                        <div class="w-24 sm:w-32 h-2.5 bg-amber-950 rounded-full overflow-hidden border border-amber-700 mt-1">
+                            <div id="hud-xp-bar-p" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-300" style="width: 10%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resources: Coins, Score, Sound -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="bg-amber-950/80 border border-amber-500 px-2.5 py-1 rounded-xl flex items-center gap-1 text-xs font-extrabold text-yellow-300">
+                        <span>🪙</span>
+                        <span id="hud-coins-p">100</span>
+                    </div>
+                    <div class="bg-amber-950/80 border border-green-500 px-2.5 py-1 rounded-xl flex items-center gap-1 text-xs font-extrabold text-green-300">
+                        <span>✅</span>
+                        <span id="hud-correct-p">0/12</span>
+                    </div>
+                    <button onclick="toggleMute()" class="sound-toggle-btn bg-amber-900 border border-amber-500 w-8 h-8 rounded-xl flex items-center justify-center text-sm" title="Suara">
+                        🔊
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN WORKSPACE AREA (DYNAMICALLY DISPLAYS ACTIVE TAB) -->
+        <main id="main-workspace" class="relative">
+
+            <!-- ===================================== -->
+            <!-- TAB 1: BERANDA (FARM MAP & SHOP)      -->
+            <!-- ===================================== -->
+            <section id="tab-beranda" class="space-y-3 max-w-6xl mx-auto">
+                <!-- Farm Scenic Header Banner -->
+                <div class="parchment-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="text-3xl sm:text-4xl">🏡</div>
+                        <div>
+                            <h2 class="font-display text-lg sm:text-xl font-bold text-amber-950 leading-tight">
+                                Kebun Math Farm <span id="farm-owner-title" class="text-green-700"></span>
+                            </h2>
+                            <p class="text-xs sm:text-sm font-bold text-amber-800">
+                                Klik petak ladang atau hewan untuk panen & kerjakan misi aritmatika!
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="switchTab('misi')" class="game-btn btn-amber px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1">
+                            <span>🎯</span>
+                            <span>Kerjakan Misi</span>
+                        </button>
+                        <button onclick="openShopModal()" class="game-btn btn-green px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1">
+                            <span>🛒</span>
+                            <span>Toko Kebun</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Farm Environment Board -->
+                <div class="bg-gradient-to-b from-lime-300/90 to-green-500/90 border-4 border-amber-900 rounded-3xl p-3 sm:p-5 shadow-xl relative overflow-hidden">
+                    <!-- Decorative Top Buildings Row (Barn, Windmill, Animal Pen) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                        <!-- Red Barn Card -->
+                        <div onclick="switchTab('materi')" class="cursor-pointer bg-amber-50/95 hover:bg-white border-3 border-amber-700 rounded-2xl p-2.5 flex items-center gap-3 shadow transition transform hover:-translate-y-0.5">
+                            <svg class="w-14 h-14 shrink-0" viewBox="0 0 100 100">
+                                <polygon points="10,45 50,12 90,45" fill="#b91c1c" stroke="#450a0a" stroke-width="3"/>
+                                <rect x="18" y="45" width="64" height="48" fill="#dc2626" stroke="#450a0a" stroke-width="3"/>
+                                <rect x="36" y="58" width="28" height="35" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>
+                                <line x1="36" y1="58" x2="64" y2="93" stroke="#78350f" stroke-width="2.5"/>
+                                <line x1="64" y1="58" x2="36" y2="93" stroke="#78350f" stroke-width="2.5"/>
+                            </svg>
+                            <div>
+                                <span class="text-[10px] font-black uppercase bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Lumbung Ilmu</span>
+                                <h3 class="font-extrabold text-sm text-amber-950">Buku Panduan Petani</h3>
+                                <p class="text-xs font-semibold text-stone-600">Pelajari rumus Uₙ & Sₙ</p>
+                            </div>
+                        </div>
+
+                        <!-- Animal Pen (Interactive Feeding) -->
+                        <div onclick="interactAnimals()" class="cursor-pointer bg-amber-50/95 hover:bg-white border-3 border-amber-700 rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow transition transform hover:-translate-y-0.5">
+                            <div class="flex items-center gap-2.5">
+                                <div class="text-3xl sm:text-4xl flex items-center">
+                                    <span class="animal-idle">🐄</span>
+                                    <span class="animal-idle -ml-1" style="animation-delay:0.5s">🐔</span>
+                                </div>
+                                <div>
+                                    <span id="animal-status-badge" class="text-[10px] font-black uppercase bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">Kandang Ternak</span>
+                                    <h3 class="font-extrabold text-sm text-amber-950">Beri Makan Hewan</h3>
+                                    <p id="animal-subtext" class="text-xs font-semibold text-stone-600">Klik untuk cek pakan!</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Windmill & Decorations Showcase -->
+                        <div onclick="openShopModal()" class="cursor-pointer bg-amber-50/95 hover:bg-white border-3 border-amber-700 rounded-2xl p-2.5 flex items-center gap-3 shadow transition transform hover:-translate-y-0.5">
+                            <svg class="w-14 h-14 shrink-0" viewBox="0 0 100 115">
+                                <polygon points="36,110 44,48 56,48 64,110" fill="#d97706" stroke="#451a03" stroke-width="3"/>
+                                <g class="windmill-blades">
+                                    <rect x="47" y="8" width="6" height="84" rx="3" fill="#fef3c7" stroke="#78350f" stroke-width="2"/>
+                                    <rect x="8" y="47" width="84" height="6" rx="3" fill="#fef3c7" stroke="#78350f" stroke-width="2"/>
+                                    <circle cx="50" cy="50" r="7" fill="#b91c1c"/>
+                                </g>
+                            </svg>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-black uppercase bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">Dekorasi Kebun</span>
+                                <h3 class="font-extrabold text-sm text-amber-950">Koleksi Terpasang</h3>
+                                <div id="farm-decorations-display" class="text-base truncate mt-0.5">🌻 🪵</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6 Farm Soil Plots Grid -->
+                    <div class="mb-2 flex items-center justify-between px-1">
+                        <span class="text-xs sm:text-sm font-extrabold text-green-950 bg-white/80 px-3 py-1 rounded-full border border-green-700">
+                            🌱 Petak Ladang Pertanian (<span id="unlocked-plots-count">2</span>/6 Terbuka)
+                        </span>
+                        <span class="text-xs font-bold text-green-950 hidden sm:inline">
+                            Tip: Jawab misi untuk mempercepat panen & dapat koin!
+                        </span>
+                    </div>
+
+                    <div id="farm-plots-grid" class="farm-grid-container grid gap-3 sm:gap-4">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Quick Shop & Active Mission Preview Card -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Mini Shop Strip -->
+                    <div class="parchment-panel p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-display font-bold text-base text-amber-950 flex items-center gap-1.5">
+                                <span>🏪</span> Toko Bibit & Perluasan Lahan
+                            </h3>
+                            <button onclick="openShopModal()" class="text-xs font-extrabold text-blue-700 underline">Lihat Semua →</button>
+                        </div>
+                        <div id="quick-shop-items" class="grid grid-cols-2 gap-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Next Mission Card -->
+                    <div class="parchment-panel p-3.5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <h3 class="font-display font-bold text-base text-amber-950 flex items-center gap-1.5">
+                                    <span>📜</span> Misi Pertanian Berikutnya
+                                </h3>
+                                <span id="next-mission-diff" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-green-200 text-green-900">Mudah</span>
+                            </div>
+                            <p id="next-mission-preview" class="text-xs sm:text-sm font-bold text-stone-700 bg-amber-100/80 p-2.5 rounded-xl border border-amber-300">
+                                Memuat misi...
+                            </p>
+                        </div>
+                        <button onclick="switchTab('misi')" class="game-btn btn-amber w-full mt-3 py-2 rounded-xl font-extrabold text-sm">
+                            🚀 Buka Halaman Misi / LATSOL
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================== -->
+            <!-- TAB 2: MATERI (BUKU PANDUAN PETANI)   -->
+            <!-- ===================================== -->
+            <section id="tab-materi" class="hidden max-w-5xl mx-auto space-y-4">
+                <div class="wood-panel p-3 sm:p-5">
+                    <!-- Book Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-amber-700/60 text-white">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-3xl">📖</span>
+                            <div>
+                                <h2 class="font-display text-xl sm:text-2xl font-bold text-yellow-300">Buku Panduan Petani</h2>
+                                <p class="text-xs sm:text-sm text-amber-100 font-semibold">Konsep & Rumus Barisan dan Deret Aritmatika</p>
+                            </div>
+                        </div>
+                        <!-- Book Page Tabs -->
+                        <div class="flex gap-1.5 bg-amber-950/60 p-1 rounded-xl">
+                            <button onclick="setBookPage(1)" id="book-btn-1" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-400 text-amber-950 transition">1. Barisan (Uₙ)</button>
+                            <button onclick="setBookPage(2)" id="book-btn-2" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-amber-100 hover:bg-amber-800 transition">2. Deret (Sₙ)</button>
+                            <button onclick="setBookPage(3)" id="book-btn-3" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-amber-100 hover:bg-amber-800 transition">3. Contoh Soal</button>
+                        </div>
+                    </div>
+
+                    <!-- Book Inner Parchment Pages -->
+                    <div class="parchment-panel mt-3 p-4 sm:p-6 text-amber-950">
+
+                        <!-- PAGE 1: BARISAN ARITMATIKA & SIMULASI PERTUMBUHAN -->
+                        <div id="book-page-1" class="space-y-4">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <div class="space-y-3">
+                                    <h3 class="font-display text-xl font-bold text-green-800 flex items-center gap-2">
+                                        <span>🌱</span> Apa itu Barisan Aritmatika?
+                                    </h3>
+                                    <p class="text-sm sm:text-base leading-relaxed font-semibold text-stone-700">
+                                        <strong>Barisan Aritmatika</strong> adalah barisan bilangan yang memiliki <strong>selisih (beda) yang selalu tetap</strong> antara dua suku yang berurutan.
+                                    </p>
+                                    <div class="bg-amber-100 border-l-4 border-amber-600 p-3 rounded-r-xl text-sm font-bold text-amber-950">
+                                        Contoh di Kebun: Hari ke-1 petani menanam <strong>3</strong> bibit jagung. Setiap hari berikutnya ditambah <strong>2</strong> bibit lagi:
+                                        <div class="mt-1 text-base font-black text-green-800 tracking-wide">3, 5, 7, 9, 11, ... (+2 tetap)</div>
+                                    </div>
+
+                                    <!-- Formula Box -->
+                                    <div class="bg-gradient-to-br from-green-700 to-emerald-800 text-white p-4 rounded-2xl shadow-md">
+                                        <div class="text-xs uppercase tracking-wider text-green-200 font-extrabold">Rumus Suku ke-n (Uₙ):</div>
+                                        <div class="font-display text-2xl sm:text-3xl font-bold text-yellow-300 my-1">
+                                            Uₙ = a + (n − 1)b
+                                        </div>
+                                        <div class="text-xs text-green-100 font-bold">
+                                            Rumus Beda: <span class="bg-green-950/60 px-2 py-0.5 rounded text-yellow-200">b = Uₙ − Uₙ₋₁</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Symbol Legend Box -->
+                                <div class="bg-white/80 border-2 border-amber-300 rounded-2xl p-4 space-y-2.5">
+                                    <h4 class="font-display font-bold text-base text-amber-900 border-b border-amber-200 pb-1.5">
+                                        📌 Keterangan Simbol Matematika:
+                                    </h4>
+                                    <div class="grid grid-cols-1 gap-2 text-sm">
+                                        <div class="flex items-center gap-2.5 bg-amber-50 p-2 rounded-xl">
+                                            <span class="w-9 h-9 rounded-lg bg-amber-500 text-white font-black flex items-center justify-center shrink-0">a</span>
+                                            <div><strong>Suku Pertama (U₁):</strong> Nilai awal pada urutan pertama.</div>
+                                        </div>
+                                        <div class="flex items-center gap-2.5 bg-amber-50 p-2 rounded-xl">
+                                            <span class="w-9 h-9 rounded-lg bg-green-600 text-white font-black flex items-center justify-center shrink-0">b</span>
+                                            <div><strong>Beda:</strong> Selisih tetap antar dua suku berurutan.</div>
+                                        </div>
+                                        <div class="flex items-center gap-2.5 bg-amber-50 p-2 rounded-xl">
+                                            <span class="w-9 h-9 rounded-lg bg-blue-600 text-white font-black flex items-center justify-center shrink-0">n</span>
+                                            <div><strong>Banyak Suku:</strong> Urutan suku atau hari ke-n.</div>
+                                        </div>
+                                        <div class="flex items-center gap-2.5 bg-amber-50 p-2 rounded-xl">
+                                            <span class="w-9 h-9 rounded-lg bg-purple-600 text-white font-black flex items-center justify-center shrink-0">Uₙ</span>
+                                            <div><strong>Suku ke-n:</strong> Banyaknya tanaman pada urutan ke-n.</div>
+                                        </div>
+                                        <div class="flex items-center gap-2.5 bg-amber-50 p-2 rounded-xl">
+                                            <span class="w-9 h-9 rounded-lg bg-rose-600 text-white font-black flex items-center justify-center shrink-0">Sₙ</span>
+                                            <div><strong>Jumlah n Suku Pertama:</strong> Total seluruh tanaman dari hari ke-1 sampai hari ke-n.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- INTERACTIVE VISUAL PLANT GROWTH SIMULATOR -->
+                            <div class="bg-gradient-to-b from-sky-100 to-green-100 border-3 border-green-500 rounded-2xl p-4 mt-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <div>
+                                        <h4 class="font-display text-lg font-bold text-green-950 flex items-center gap-1.5">
+                                            <span>🧪</span> Simulasi Visual Pertumbuhan Tanaman
+                                        </h4>
+                                        <p class="text-xs font-bold text-green-800">Geser pengaturan a, b, dan n untuk melihat pola penambahan tanaman!</p>
+                                    </div>
+                                    <div class="flex gap-2 text-xs sm:text-sm font-extrabold">
+                                        <span class="bg-white border-2 border-purple-400 text-purple-900 px-3 py-1 rounded-xl">
+                                            U<sub id="sim-sub-n1">4</sub> = <span id="sim-un-val">9</span>
+                                        </span>
+                                        <span class="bg-white border-2 border-rose-400 text-rose-900 px-3 py-1 rounded-xl">
+                                            S<sub id="sim-sub-n2">4</sub> = <span id="sim-sn-val">24</span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Controls -->
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 bg-white/80 p-3 rounded-xl border border-green-300">
+                                    <div>
+                                        <div class="flex justify-between text-xs font-extrabold text-amber-900 mb-1">
+                                            <span>Suku Pertama (a):</span>
+                                            <span id="sim-a-label" class="text-amber-600">3 tanaman</span>
+                                        </div>
+                                        <input type="range" id="sim-a" min="1" max="6" value="3" oninput="updatePlantSimulator()" class="w-full accent-amber-600 cursor-pointer">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs font-extrabold text-green-900 mb-1">
+                                            <span>Beda per Hari (b):</span>
+                                            <span id="sim-b-label" class="text-green-600">+2 tanaman</span>
+                                        </div>
+                                        <input type="range" id="sim-b" min="1" max="5" value="2" oninput="updatePlantSimulator()" class="w-full accent-green-600 cursor-pointer">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs font-extrabold text-blue-900 mb-1">
+                                            <span>Banyak Hari (n):</span>
+                                            <span id="sim-n-label" class="text-blue-600">4 hari</span>
+                                        </div>
+                                        <input type="range" id="sim-n" min="2" max="6" value="4" oninput="updatePlantSimulator()" class="w-full accent-blue-600 cursor-pointer">
+                                    </div>
+                                </div>
+
+                                <!-- Visual Bars of Growing Crops -->
+                                <div id="sim-visual-bars" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+                                    <!-- Rendered by JS -->
+                                </div>
+
+                                <!-- Live Step Calculation -->
+                                <div id="sim-formula-breakdown" class="mt-3 bg-white/90 p-2.5 rounded-xl border border-green-300 text-xs sm:text-sm font-bold text-stone-800">
+                                    <!-- Rendered by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PAGE 2: DERET ARITMATIKA -->
+                        <div id="book-page-2" class="hidden space-y-4">
+                            <h3 class="font-display text-xl font-bold text-rose-800 flex items-center gap-2">
+                                <span>🧺</span> Apa itu Deret Aritmatika?
+                            </h3>
+                            <p class="text-sm sm:text-base leading-relaxed font-semibold text-stone-700">
+                                <strong>Deret Aritmatika</strong> adalah <strong>penjumlahan berurut</strong> dari suku-suku pada barisan aritmatika. Jika barisan menunjukkan banyak panen tiap hari, maka deret menghitung <strong>total seluruh hasil panen</strong> dari hari pertama sampai hari ke-n.
+                            </p>
+
+                            <div class="bg-amber-100 border-l-4 border-amber-600 p-3 rounded-r-xl text-sm font-bold text-amber-950">
+                                Bentuk Umum Deret Aritmatika:
+                                <div class="mt-1 text-base font-black text-rose-800">Sₙ = U₁ + U₂ + U₃ + ... + Uₙ</div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gradient-to-br from-rose-700 to-red-800 text-white p-4 rounded-2xl shadow-md">
+                                    <span class="text-xs uppercase tracking-wider text-rose-200 font-extrabold">Rumus 1 (Jika diketahui a dan b):</span>
+                                    <div class="font-display text-2xl sm:text-3xl font-bold text-yellow-300 my-2">
+                                        Sₙ = ½n (2a + (n − 1)b)
+                                    </div>
+                                    <p class="text-xs text-rose-100">Gunakan rumus ini jika suku terakhir (Uₙ) belum diketahui.</p>
+                                </div>
+
+                                <div class="bg-gradient-to-br from-blue-700 to-indigo-800 text-white p-4 rounded-2xl shadow-md">
+                                    <span class="text-xs uppercase tracking-wider text-blue-200 font-extrabold">Rumus 2 (Jika diketahui a dan Uₙ):</span>
+                                    <div class="font-display text-2xl sm:text-3xl font-bold text-yellow-300 my-2">
+                                        Sₙ = ½n (a + Uₙ)
+                                    </div>
+                                    <p class="text-xs text-blue-100">Lebih cepat digunakan jika suku pertama dan suku ke-n sudah diketahui!</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-green-50 border-2 border-green-300 rounded-2xl p-4">
+                                <h4 class="font-extrabold text-green-900 text-sm sm:text-base mb-1">💡 Hubungan Penting antara Uₙ dan Sₙ:</h4>
+                                <p class="text-xs sm:text-sm font-bold text-stone-700">
+                                    Suku ke-n juga dapat dicari dari selisih jumlah suku: <span class="bg-green-200 px-2 py-0.5 rounded font-black text-green-950">Uₙ = Sₙ − Sₙ₋₁</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- PAGE 3: CONTOH SOAL & PEMBAHASAN -->
+                        <div id="book-page-3" class="hidden space-y-4">
+                            <h3 class="font-display text-xl font-bold text-amber-900 flex items-center gap-2">
+                                <span>✍️</span> Contoh Soal Kontekstual Pertanian
+                            </h3>
+
+                            <!-- Example 1 -->
+                            <div class="bg-white border-2 border-amber-300 rounded-2xl p-4 space-y-2">
+                                <span class="bg-green-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">Contoh 1 • Menentukan Suku ke-n (Uₙ)</span>
+                                <p class="text-sm sm:text-base font-bold text-stone-800">
+                                    Petani Budi memanen stroberi di kebunnya. Pada minggu pertama ia memanen <strong>12 kg</strong> stroberi. Karena perawatan yang baik, hasil panennya selalu bertambah <strong>4 kg</strong> setiap minggu. Berapa kg stroberi yang dipanen Budi pada <strong>minggu ke-8</strong>?
+                                </p>
+                                <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs sm:text-sm space-y-1 font-semibold text-stone-700">
+                                    <div class="font-extrabold text-amber-950">Pembahasan Langkah demi Langkah:</div>
+                                    <div>1. Diketahui: suku pertama <strong>a = 12</strong>, beda <strong>b = 4</strong>, dan <strong>n = 8</strong>.</div>
+                                    <div>2. Gunakan rumus: <strong>Uₙ = a + (n − 1)b</strong></div>
+                                    <div>3. Substitusi nilai: U₈ = 12 + (8 − 1) × 4 = 12 + 7 × 4 = 12 + 28 = <strong>40 kg</strong>.</div>
+                                    <div class="text-green-700 font-extrabold">Jadi, pada minggu ke-8 Budi memanen 40 kg stroberi.</div>
+                                </div>
+                            </div>
+
+                            <!-- Example 2 -->
+                            <div class="bg-white border-2 border-amber-300 rounded-2xl p-4 space-y-2">
+                                <span class="bg-blue-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">Contoh 2 • Menghitung Jumlah Deret (Sₙ)</span>
+                                <p class="text-sm sm:text-base font-bold text-stone-800">
+                                    Di sebuah ladang, barisan pertama ditanami <strong>10 pohon apel</strong>, barisan kedua <strong>13 pohon</strong>, barisan ketiga <strong>16 pohon</strong>, dan seterusnya membentuk barisan aritmatika. Berapa <strong>jumlah seluruh pohon apel</strong> jika terdapat <strong>10 barisan</strong>?
+                                </p>
+                                <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs sm:text-sm space-y-1 font-semibold text-stone-700">
+                                    <div class="font-extrabold text-amber-950">Pembahasan Langkah demi Langkah:</div>
+                                    <div>1. Diketahui: <strong>a = 10</strong>, beda <strong>b = 13 − 10 = 3</strong>, dan banyak barisan <strong>n = 10</strong>.</div>
+                                    <div>2. Gunakan rumus: <strong>Sₙ = n/2 (2a + (n − 1)b)</strong></div>
+                                    <div>3. S₁₀ = 10/2 × (2(10) + (10 − 1) × 3)</div>
+                                    <div>4. S₁₀ = 5 × (20 + 27) = 5 × 47 = <strong>235 pohon</strong>.</div>
+                                    <div class="text-green-700 font-extrabold">Jadi, total seluruh pohon apel di ladang tersebut adalah 235 pohon.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================== -->
+            <!-- TAB 3: MISI / LATSOL (12 SOAL)        -->
+            <!-- ===================================== -->
+            <section id="tab-misi" class="hidden max-w-4xl mx-auto space-y-3">
+                <!-- Mission Progress Header -->
+                <div class="parchment-panel p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-amber-950 flex items-center gap-2">
+                            <span>🎯</span> Misi Pertanian (LATSOL Barisan & Deret)
+                        </h2>
+                        <p class="text-xs sm:text-sm font-bold text-stone-600">
+                            Selesaikan ke-12 misi untuk meraih Koin, XP, dan membuka seluruh area kebun!
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="bg-green-100 border-2 border-green-500 px-3 py-1 rounded-xl text-center">
+                            <div class="text-[10px] font-extrabold text-green-800 uppercase">Skor LATSOL</div>
+                            <div class="font-display text-lg font-bold text-green-950"><span id="latsol-score-display">0</span> / 100</div>
+                        </div>
+                        <div class="bg-amber-100 border-2 border-amber-500 px-3 py-1 rounded-xl text-center">
+                            <div class="text-[10px] font-extrabold text-amber-800 uppercase">Selesai</div>
+                            <div class="font-display text-lg font-bold text-amber-950"><span id="latsol-count-display">0</span>/12</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 12 Mission Selector Pills -->
+                <div id="mission-selector-bar" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5 bg-amber-950/30 p-2 rounded-2xl">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Active Mission Card -->
+                <div id="active-mission-card" class="wood-panel p-4 sm:p-6 text-white">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span id="mission-icon" class="text-2xl sm:text-3xl bg-amber-200 w-11 h-11 rounded-2xl flex items-center justify-center border-2 border-amber-900">🌱</span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span id="mission-number-badge" class="font-display font-bold text-base sm:text-lg text-yellow-300">Misi #1</span>
+                                    <span id="mission-diff-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-green-500 text-white">Mudah</span>
+                                </div>
+                                <p id="mission-activity-title" class="text-xs sm:text-sm font-bold text-amber-100">Menanam Bibit Jagung</p>
+                            </div>
+                        </div>
+                        <div class="bg-amber-950/70 border border-amber-500 px-3 py-1 rounded-xl text-xs font-extrabold text-yellow-300">
+                            Hadiah: +<span id="mission-reward-coins">50</span> 🪙 | +<span id="mission-reward-xp">40</span> XP
+                        </div>
+                    </div>
+
+                    <!-- Question Box -->
+                    <div class="parchment-panel p-4 sm:p-5 text-amber-950">
+                        <p id="mission-question-text" class="text-base sm:text-lg font-extrabold leading-relaxed text-stone-900 mb-4">
+                            Pertanyaan akan tampil di sini...
+                        </p>
+
+                        <!-- 4 Multiple Choice Options -->
+                        <div id="mission-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <!-- Rendered dynamically -->
+                        </div>
+
+                        <!-- Feedback & Explanation Box -->
+                        <div id="mission-feedback-box" class="hidden mt-4 p-4 rounded-2xl border-2">
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span id="feedback-icon" class="text-2xl">🎉</span>
+                                <h4 id="feedback-title" class="font-display text-lg font-bold">Jawaban Benar!</h4>
+                            </div>
+                            <p id="feedback-explanation" class="text-xs sm:text-sm font-bold leading-relaxed"></p>
+
+                            <div class="mt-3 flex flex-wrap justify-between items-center gap-2">
+                                <button onclick="switchTab('beranda')" class="game-btn btn-green px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+                                    🏡 Lihat Hasil di Kebun
+                                </button>
+                                <button id="next-mission-btn" onclick="goToNextMission()" class="game-btn btn-amber px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold">
+                                    Misi Berikutnya ➡️
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================== -->
+            <!-- TAB 4: REFLEKSI PEMBELAJARAN          -->
+            <!-- ===================================== -->
+            <section id="tab-refleksi" class="hidden max-w-4xl mx-auto space-y-4">
+                <!-- Achievement Summary Card -->
+                <div class="wood-panel p-4 sm:p-6 text-white">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl sm:text-4xl">🏆</span>
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-yellow-300">Rangkuman Pencapaian & Refleksi</h2>
+                            <p class="text-xs sm:text-sm text-amber-100 font-semibold">Evaluasi perjalanan belajarmu di Math Farm!</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                        <div class="parchment-panel p-3 text-amber-950">
+                            <div class="text-xs font-extrabold text-amber-700">Petani & Level</div>
+                            <div id="ref-player-level" class="font-display text-base sm:text-lg font-bold truncate mt-0.5">Petani (Lv.1)</div>
+                        </div>
+                        <div class="parchment-panel p-3 text-amber-950">
+                            <div class="text-xs font-extrabold text-green-700">Skor Akhir LATSOL</div>
+                            <div id="ref-score" class="font-display text-lg sm:text-xl font-bold text-green-800 mt-0.5">0 (0/12)</div>
+                        </div>
+                        <div class="parchment-panel p-3 text-amber-950">
+                            <div class="text-xs font-extrabold text-amber-700">Total Koin & XP</div>
+                            <div id="ref-coins-xp" class="font-display text-base sm:text-lg font-bold text-amber-800 mt-0.5">100 🪙 | 0 XP</div>
+                        </div>
+                        <div class="parchment-panel p-3 text-amber-950">
+                            <div class="text-xs font-extrabold text-blue-700">Lahan & Koleksi</div>
+                            <div id="ref-farm-items" class="font-display text-base sm:text-lg font-bold text-blue-800 mt-0.5">2 Lahan</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Reflection Questions Form -->
+                <div class="parchment-panel p-4 sm:p-6 text-amber-950 space-y-4">
+                    <div class="border-b-2 border-amber-300 pb-2">
+                        <h3 class="font-display text-lg sm:text-xl font-bold text-amber-900 flex items-center gap-2">
+                            <span>📝</span> Jurnal Refleksi Siswa
+                        </h3>
+                        <p class="text-xs sm:text-sm font-bold text-stone-600">Tuliskan pemikiranmu setelah mempelajari Barisan dan Deret Aritmatika.</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-extrabold text-amber-950 mb-1">
+                                1. Apa yang sudah kamu pahami dari materi Barisan dan Deret Aritmatika?
+                            </label>
+                            <textarea id="ref-q1" rows="2" placeholder="Contoh: Saya memahami cara mencari beda (b), suku ke-n dengan rumus Un = a + (n-1)b, dan total suku Sn..." class="w-full p-3 rounded-xl border-2 border-amber-400 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-extrabold text-amber-950 mb-1">
+                                2. Materi atau bagian mana yang masih terasa sulit dipahami?
+                            </label>
+                            <textarea id="ref-q2" rows="2" placeholder="Contoh: Saya masih perlu berlatih menentukan a dan b jika yang diketahui dua suku berbeda seperti U3 dan U7..." class="w-full p-3 rounded-xl border-2 border-amber-400 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-extrabold text-amber-950 mb-1">
+                                3. Bagaimana penerapan barisan dan deret aritmatika dalam kehidupan sehari-hari?
+                            </label>
+                            <textarea id="ref-q3" rows="2" placeholder="Contoh: Menghitung tabungan rutin yang bertambah tetap setiap bulan, menyusun kursi gedung, atau memperkirakan hasil panen..." class="w-full p-3 rounded-xl border-2 border-amber-400 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button onclick="saveReflectionAndShowCertificate()" class="game-btn btn-green px-5 py-3 rounded-2xl font-display text-base sm:text-lg font-bold flex items-center gap-2">
+                            <span>📜</span>
+                            <span>Simpan Refleksi & Tampilkan Sertifikat Petani</span>
+                        </button>
+                        <button onclick="resetGameConfirm()" class="text-xs font-extrabold text-red-700 hover:underline px-2 py-1">
+                            🔄 Ulangi Permainan dari Awal
+                        </button>
+                    </div>
+
+                    <!-- Generated Certificate / Reflection Summary Preview -->
+                    <div id="certificate-card" class="hidden mt-4 bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-100 border-4 border-double border-amber-700 rounded-3xl p-5 sm:p-6 shadow-lg text-center relative">
+                        <div class="text-3xl mb-1">🌾🏅🌾</div>
+                        <h4 class="font-display text-xl sm:text-2xl font-bold text-amber-950">SERTIFIKAT KELULUSAN MATH FARM</h4>
+                        <p class="text-xs font-extrabold uppercase tracking-widest text-amber-700 mb-3">Barisan dan Deret Aritmatika</p>
+                        <p class="text-sm font-bold text-stone-700">Diberikan kepada:</p>
+                        <div id="cert-name" class="font-display text-2xl sm:text-3xl font-bold text-green-800 my-1 underline decoration-amber-400">Petani Hebat</div>
+                        <p id="cert-stats" class="text-xs sm:text-sm font-extrabold text-amber-900 mb-4">
+                            Level 1 • Skor Akhir: 0/100 (0/12 Benar)
+                        </p>
+                        <div id="cert-reflections-summary" class="text-left bg-white/90 border border-amber-300 rounded-2xl p-3.5 text-xs sm:text-sm space-y-2 text-stone-800">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- LANDSCAPE SIDE PANEL (HUD + NAVIGATION + QUICK STATUS)    -->
+        <!-- ========================================================= -->
+        <aside id="side-panel-landscape" class="shrink-0 z-30">
+            <!-- Player Status Box -->
+            <div class="wood-panel p-3 text-white">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-300 border-2 border-amber-950 flex items-center justify-center text-2xl shrink-0">
+                            🧑‍🌾
+                        </div>
+                        <div class="min-w-0">
+                            <div id="hud-name-l" class="font-extrabold text-base truncate text-yellow-200">Petani</div>
+                            <div class="text-xs font-extrabold text-sky-300">Level <span id="hud-level-l">1</span> • <span id="hud-xp-text-l">0/100 XP</span></div>
+                        </div>
+                    </div>
+                    <button onclick="toggleMute()" class="sound-toggle-btn bg-amber-950/70 border border-amber-500 w-9 h-9 rounded-xl flex items-center justify-center text-base" title="Suara">
+                        🔊
+                    </button>
+                </div>
+
+                <!-- XP Bar -->
+                <div class="w-full h-3 bg-amber-950 rounded-full overflow-hidden border border-amber-700 mb-2.5">
+                    <div id="hud-xp-bar-l" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <!-- Coins & Correct Score -->
+                <div class="grid grid-cols-2 gap-2 text-center">
+                    <div class="bg-amber-950/80 border border-amber-500 py-1.5 px-2 rounded-xl">
+                        <div class="text-[10px] font-bold text-amber-200 uppercase">Koin Kebun</div>
+                        <div class="font-display font-bold text-base text-yellow-300">🪙 <span id="hud-coins-l">100</span></div>
+                    </div>
+                    <div class="bg-amber-950/80 border border-green-500 py-1.5 px-2 rounded-xl">
+                        <div class="text-[10px] font-bold text-green-200 uppercase">Misi Benar</div>
+                        <div class="font-display font-bold text-base text-green-300">✅ <span id="hud-correct-l">0/12</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vertical Navigation Menu -->
+            <nav class="wood-panel p-2.5 flex flex-col gap-2">
+                <button onclick="switchTab('beranda')" data-nav="beranda" class="nav-btn-l game-btn w-full py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center gap-2.5 text-left bg-amber-300 text-amber-950 border-2 border-amber-700">
+                    <span class="text-xl">🏡</span>
+                    <div>
+                        <div>Beranda Kebun</div>
+                        <div class="text-[10px] opacity-80 font-bold">Ladang, Ternak & Toko</div>
+                    </div>
+                </button>
+                <button onclick="switchTab('materi')" data-nav="materi" class="nav-btn-l game-btn w-full py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center gap-2.5 text-left bg-amber-900/60 text-amber-100 border-2 border-amber-700/60">
+                    <span class="text-xl">📖</span>
+                    <div>
+                        <div>Materi Panduan</div>
+                        <div class="text-[10px] opacity-80 font-bold">Rumus Uₙ, Sₙ & Simulasi</div>
+                    </div>
+                </button>
+                <button onclick="switchTab('misi')" data-nav="misi" class="nav-btn-l game-btn w-full py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center gap-2.5 text-left bg-amber-900/60 text-amber-100 border-2 border-amber-700/60">
+                    <span class="text-xl">🎯</span>
+                    <div>
+                        <div>Misi / LATSOL</div>
+                        <div class="text-[10px] opacity-80 font-bold">12 Tantangan Aritmatika</div>
+                    </div>
+                </button>
+                <button onclick="switchTab('refleksi')" data-nav="refleksi" class="nav-btn-l game-btn w-full py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center gap-2.5 text-left bg-amber-900/60 text-amber-100 border-2 border-amber-700/60">
+                    <span class="text-xl">📝</span>
+                    <div>
+                        <div>Refleksi & Hasil</div>
+                        <div class="text-[10px] opacity-80 font-bold">Jurnal & Sertifikat</div>
+                    </div>
+                </button>
+            </nav>
+
+            <!-- Compact Arithmetic Formula Cheat-Sheet -->
+            <div class="parchment-panel p-3 text-amber-950 mt-auto">
+                <div class="text-xs font-extrabold text-amber-900 mb-1 flex items-center gap-1">
+                    <span>📌</span> Catatan Cepat Petani:
+                </div>
+                <div class="text-xs font-bold space-y-1 text-stone-700">
+                    <div class="bg-amber-100 px-2 py-1 rounded">Suku ke-n: <strong>Uₙ = a + (n − 1)b</strong></div>
+                    <div class="bg-amber-100 px-2 py-1 rounded">Deret: <strong>Sₙ = ½n (2a + (n − 1)b)</strong></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ========================================================= -->
+        <!-- BOTTOM NAVIGATION BAR FOR PORTRAIT MODE                   -->
+        <!-- ========================================================= -->
+        <nav id="bottom-nav-portrait" class="wood-panel rounded-none rounded-t-2xl border-b-0 border-x-0 px-2 py-1.5 justify-around items-center">
+            <button onclick="switchTab('beranda')" data-nav="beranda" class="nav-btn-p flex-1 py-1.5 mx-1 rounded-xl flex flex-col items-center justify-center bg-amber-300 text-amber-950 font-extrabold text-xs border-2 border-amber-700">
+                <span class="text-lg leading-none mb-0.5">🏡</span>
+                <span>Beranda</span>
+            </button>
+            <button onclick="switchTab('materi')" data-nav="materi" class="nav-btn-p flex-1 py-1.5 mx-1 rounded-xl flex flex-col items-center justify-center text-amber-100 font-extrabold text-xs">
+                <span class="text-lg leading-none mb-0.5">📖</span>
+                <span>Materi</span>
+            </button>
+            <button onclick="switchTab('misi')" data-nav="misi" class="nav-btn-p flex-1 py-1.5 mx-1 rounded-xl flex flex-col items-center justify-center text-amber-100 font-extrabold text-xs">
+                <span class="text-lg leading-none mb-0.5">🎯</span>
+                <span>Misi</span>
+            </button>
+            <button onclick="switchTab('refleksi')" data-nav="refleksi" class="nav-btn-p flex-1 py-1.5 mx-1 rounded-xl flex flex-col items-center justify-center text-amber-100 font-extrabold text-xs">
+                <span class="text-lg leading-none mb-0.5">📝</span>
+                <span>Refleksi</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: TOKO PERTANIAN (FARM SHOP)                         -->
+    <!-- ========================================================= -->
+    <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div class="wood-panel max-w-2xl w-full max-h-[88vh] flex flex-col p-4 sm:p-5 text-white">
+            <div class="flex items-center justify-between pb-3 border-b-2 border-amber-700">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl sm:text-3xl">🛒</span>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-yellow-300">Toko Pertanian Math Farm</h3>
+                        <p class="text-xs text-amber-100 font-bold">Gunakan koinmu untuk membuka lahan, beli bibit, & dekorasi!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-amber-950 border border-amber-400 px-3 py-1 rounded-xl text-sm font-extrabold text-yellow-300">
+                        🪙 <span id="shop-coin-balance">100</span>
+                    </span>
+                    <button onclick="closeShopModal()" class="bg-red-600 hover:bg-red-500 border-2 border-red-900 w-9 h-9 rounded-xl font-black text-white">✕</button>
+                </div>
+            </div>
+
+            <div id="shop-items-container" class="parchment-panel mt-3 p-3 sm:p-4 text-amber-950 overflow-y-auto space-y-4">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TOAST MESSAGE BOX (NO ALERT/CONFIRM USED)                 -->
+    <!-- ========================================================= -->
+    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-amber-950 text-yellow-200 border-2 border-amber-400 px-4 py-2.5 rounded-2xl shadow-2xl font-extrabold text-xs sm:text-sm flex items-center gap-2 max-w-[90vw] text-center">
+        <span id="toast-icon">✨</span>
+        <span id="toast-text">Notifikasi</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT GAME ENGINE & ARITHMETIC LOGIC                 -->
+    <!-- ========================================================= -->
+    <script>
+        // ==========================================
+        // 1. AUDIO SYNTHESIZER (WEB AUDIO API)
+        // ==========================================
+        let audioCtx = null;
+        let isMuted = false;
+
+        function playSound(type) {
+            if (isMuted) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.07);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'coin' || type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(587.33, now); // D5
+                    osc.frequency.setValueAtTime(880, now + 0.09); // A5
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(165, now + 0.22);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                }
+            } catch (e) {
+                // Ignore audio block errors on strict mobile browsers
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.querySelectorAll('.sound-toggle-btn').forEach(btn => {
+                btn.textContent = isMuted ? '🔇' : '🔊';
+            });
+            showToast(isMuted ? 'Suara dimatikan' : 'Suara diaktifkan', isMuted ? '🔇' : '🔊');
+        }
+
+        // ==========================================
+        // 2. GAME DATA: CROPS, MISSIONS & SHOP
+        // ==========================================
+        const CROPS = {
+            jagung: { id: 'jagung', name: 'Jagung Manis', icon: '🌽', seedCost: 15, harvestCoins: 35, harvestXp: 15 },
+            stroberi: { id: 'stroberi', name: 'Stroberi Segar', icon: '🍓', seedCost: 25, harvestCoins: 55, harvestXp: 25 },
+            labu: { id: 'labu', name: 'Labu Madu', icon: '🎃', seedCost: 40, harvestCoins: 85, harvestXp: 35 },
+            matahari: { id: 'matahari', name: 'Bunga Matahari', icon: '🌻', seedCost: 60, harvestCoins: 125, harvestXp: 50 }
+        };
+
+        const DECORATIONS_CATALOG = [
+            { id: 'scarecrow', name: 'Orang-orangan Sawah', icon: ' scarecrow 🌾', emoji: '🧑‍🌾🌾', price: 80, desc: 'Menjaga ladang dari burung gagak!' },
+            { id: 'tractor', name: 'Traktor Mini Merah', icon: '🚜', emoji: '🚜', price: 150, desc: 'Mempercepat pengolahan tanah kebun.' },
+            { id: 'fountain', name: 'Air Mancur Taman', icon: '⛲', emoji: '⛲', price: 220, desc: 'Menambah kesejukan & keindahan kebun.' },
+            { id: 'beehive', name: 'Rumah Lebah Madu', icon: '🐝🍯', emoji: '🐝🍯', price: 300, desc: 'Membantu penyerbukan bunga di ladang.' }
+        ];
+
+        // 12 Leveled Arithmetic Sequence & Series Missions
+        const MISSIONS_DATA = [
+            // EASY (1-4)
+            {
+                id: 1,
+                difficulty: 'Mudah',
+                activity: 'Menanam Bibit Jagung di Ladang 1',
+                icon: '🌽',
+                coins: 50,
+                xp: 35,
+                question: 'Petani menanam bibit jagung secara teratur: hari ke-1 sebanyak 4 bibit, hari ke-2 sebanyak 7 bibit, hari ke-3 sebanyak 10 bibit, dan hari ke-4 sebanyak 13 bibit. Berapakah beda (b) penambahan bibit setiap harinya?',
+                options: ['2 bibit', '3 bibit', '4 bibit', '5 bibit'],
+                answerIndex: 1,
+                explanation: 'Beda (b) adalah selisih dua suku berurutan: b = U₂ − U₁ = 7 − 4 = 3 bibit.'
+            },
+            {
+                id: 2,
+                difficulty: 'Mudah',
+                activity: 'Menyiram Tunas Stroberi',
+                icon: '🍓',
+                coins: 55,
+                xp: 40,
+                question: 'Banyaknya buah stroberi yang matang pada setiap petak membentuk barisan aritmatika: 5, 9, 13, 17, ... Berapakah banyak stroberi pada petak ke-6?',
+                options: ['21 buah', '23 buah', '25 buah', '29 buah'],
+                answerIndex: 2,
+                explanation: 'Diketahui a = 5 dan b = 9 − 5 = 4. Menggunakan rumus Uₙ = a + (n − 1)b, maka U₆ = 5 + (6 − 1)×4 = 5 + 20 = 25 buah.'
+            },
+            {
+                id: 3,
+                difficulty: 'Mudah',
+                activity: 'Memberi Makan Ayam Kampung',
+                icon: '🐔',
+                coins: 60,
+                xp: 40,
+                question: 'Setiap pagi petani menebar takaran jagung untuk ayam: hari pertama 100 gram, hari kedua 125 gram, hari ketiga 150 gram. Berapa gram jagung yang ditebar pada hari ke-9?',
+                options: ['275 gram', '300 gram', '325 gram', '350 gram'],
+                answerIndex: 1,
+                explanation: 'Diketahui a = 100, b = 25, dan n = 9. Maka U₉ = 100 + (9 − 1)×25 = 100 + 200 = 300 gram.'
+            },
+            {
+                id: 4,
+                difficulty: 'Mudah',
+                activity: 'Menyusun Karung Pupuk Organik',
+                icon: '🎒',
+                coins: 65,
+                xp: 45,
+                question: 'Tumpukan karung pupuk di gudang membentuk barisan aritmatika dengan suku pertama a = 6 dan beda b = 5. Manakah rumus suku ke-n (Uₙ) yang tepat untuk barisan tersebut?',
+                options: ['Uₙ = 5n + 1', 'Uₙ = 5n + 6', 'Uₙ = 6n + 5', 'Uₙ = 5n − 1'],
+                answerIndex: 0,
+                explanation: 'Uₙ = a + (n − 1)b = 6 + (n − 1)5 = 6 + 5n − 5 = 5n + 1.'
+            },
+
+            // MEDIUM (5-8)
+            {
+                id: 5,
+                difficulty: 'Sedang',
+                activity: 'Memanen Keranjang Labu Madu',
+                icon: '🎃',
+                coins: 80,
+                xp: 55,
+                question: 'Hasil panen labu pada bulan ke-3 adalah 18 kg dan pada bulan ke-7 adalah 34 kg. Jika kenaikan hasil panen tetap setiap bulan, berapa kg panen pada bulan pertama (a)?',
+                options: ['8 kg', '10 kg', '12 kg', '14 kg'],
+                answerIndex: 1,
+                explanation: 'Cari beda b = (U₇ − U₃)/(7 − 3) = (34 − 18)/4 = 16/4 = 4. Lalu U₃ = a + 2b → 18 = a + 2(4) → a = 18 − 8 = 10 kg.'
+            },
+            {
+                id: 6,
+                difficulty: 'Sedang',
+                activity: 'Menghitung Total Panen Minggu Pertama',
+                icon: '🧺',
+                coins: 85,
+                xp: 60,
+                question: 'Petani memetik tomat selama 6 hari berturut-turut. Hari pertama ia memetik 8 kg tomat dan setiap hari selalu bertambah 3 kg. Berapa TOTAL seluruh tomat yang dipetik selama 6 hari (S₆)?',
+                options: ['88 kg', '93 kg', '96 kg', '102 kg'],
+                answerIndex: 1,
+                explanation: 'Gunakan rumus deret Sₙ = n/2 (2a + (n − 1)b). S₆ = 6/2 × (2(8) + (6 − 1)×3) = 3 × (16 + 15) = 3 × 31 = 93 kg.'
+            },
+            {
+                id: 7,
+                difficulty: 'Sedang',
+                activity: 'Memerah Susu Sapi Perah',
+                icon: '🐄',
+                coins: 90,
+                xp: 60,
+                question: 'Produksi susu sapi pada hari ke-1 adalah 12 liter dan pada hari ke-10 adalah 30 liter. Jika membentuk deret aritmatika, berapa jumlah total susu yang dihasilkan selama 10 hari pertama (S₁₀)?',
+                options: ['190 liter', '200 liter', '210 liter', '220 liter'],
+                answerIndex: 2,
+                explanation: 'Karena U₁ = a = 12 dan U₁₀ = 30 sudah diketahui, gunakan S₁₀ = 10/2 × (a + U₁₀) = 5 × (12 + 30) = 5 × 42 = 210 liter.'
+            },
+            {
+                id: 8,
+                difficulty: 'Sedang',
+                activity: 'Menata Pot Bunga Matahari',
+                icon: '🌻',
+                coins: 95,
+                xp: 65,
+                question: 'Dalam taman bunga terdapat barisan pot: 3, 7, 11, 15, ..., 59. Ada berapa banyak barisan pot bunga seluruhnya (n)?',
+                options: ['13 barisan', '14 barisan', '15 barisan', '16 barisan'],
+                answerIndex: 2,
+                explanation: 'Diketahui a = 3, b = 4, dan Uₙ = 59. Maka 59 = 3 + (n − 1)4 → 56 = 4(n − 1) → n − 1 = 14 → n = 15 barisan.'
+            },
+
+            // HARD (9-12)
+            {
+                id: 9,
+                difficulty: 'Sulit',
+                activity: 'Perencanaan Kebun Buah Apel',
+                icon: '🍎',
+                coins: 110,
+                xp: 75,
+                question: 'Sebuah kebun apel memiliki 12 baris tanaman. Baris paling depan berisi 15 pohon, baris kedua 19 pohon, baris ketiga 23 pohon, dan seterusnya. Jika 1 pohon menghasilkan 10 kg apel, berapa total hasil panen seluruh kebun?',
+                options: ['4.440 kg', '4.200 kg', '3.960 kg', '4.680 kg'],
+                answerIndex: 0,
+                explanation: 'Total pohon S₁₂ = 12/2 × (2(15) + 11×4) = 6 × (30 + 44) = 6 × 74 = 444 pohon. Total apel = 444 × 10 kg = 4.440 kg.'
+            },
+            {
+                id: 10,
+                difficulty: 'Sulit',
+                activity: 'Menabung Koin Hasil Penjualan Panen',
+                icon: '🪙',
+                coins: 120,
+                xp: 80,
+                question: 'Petani menabung koin hasil kebun setiap minggu. Minggu ke-4 tabungannya bertambah Rp45.000 dan minggu ke-9 bertambah Rp70.000. Berapa jumlah seluruh tabungan petani setelah 12 minggu pertama?',
+                options: ['Rp660.000', 'Rp690.000', 'Rp720.000', 'Rp750.000'],
+                answerIndex: 0,
+                explanation: 'b = (70.000 − 45.000)/(9 − 4) = 5.000. Lalu a = 45.000 − 3(5.000) = 30.000. Total 12 minggu: S₁₂ = 6 × (60.000 + 11×5.000) = 6 × 115.000 = Rp690.000? Cek ulang: 60.000 + 55.000 = 115.000 × 6 = 690.000!'
+            },
+            {
+                id: 11,
+                difficulty: 'Sulit',
+                activity: 'Distribusi Bibit ke Koperasi Desa',
+                icon: '🚜',
+                coins: 130,
+                xp: 85,
+                question: 'Jumlah n suku pertama pengiriman bibit ke koperasi dirumuskan dengan Sₙ = 2n² + 3n. Berapakah banyak bibit yang dikirim khusus pada hari ke-8 saja (U₈)?',
+                options: ['31 bibit', '33 bibit', '35 bibit', '152 bibit'],
+                answerIndex: 1,
+                explanation: 'Gunakan hubungan U₈ = S₈ − S₇. S₈ = 2(64) + 3(8) = 128 + 24 = 152. S₇ = 2(49) + 3(7) = 98 + 21 = 119. Jadi U₈ = 152 − 119 = 33 bibit.'
+            },
+            {
+                id: 12,
+                difficulty: 'Sulit',
+                activity: 'Pembangunan Saluran Irigasi Lahan Emas',
+                icon: '🏆',
+                coins: 150,
+                xp: 100,
+                question: 'Untuk mengairi 10 petak sawah yang berjajar dengan jarak antar petak 6 meter, petani berjalan bolak-balik dari sumber air (berjarak 10 meter dari petak ke-1) membawa 1 ember untuk setiap petak. Berapa total jarak tempuh pulang-pergi untuk menyiram seluruh petak?',
+                options: ['640 meter', '740 meter', '820 meter', '940 meter'],
+                answerIndex: 1,
+                explanation: 'Jarak PP petak ke-1: a = 2×10 = 20 m. Petak ke-2: 2×16 = 32 m (beda b = 12 m). Untuk n = 10: S₁₀ = 10/2 × (2(20) + 9×12) = 5 × (40 + 108) = 5 × 148 = 740 meter.'
+            }
+        ];
+
+        // Fix Mission 10 option index cleanly to match Rp690.000 (index 1)
+        MISSIONS_DATA[9].answerIndex = 1;
+        MISSIONS_DATA[9].explanation = 'Beda b = (70.000 − 45.000)/(9 − 4) = 5.000. Suku pertama a = 45.000 − 3(5.000) = 30.000. Total 12 minggu: S₁₂ = 12/2 × (2(30.000) + 11×5.000) = 6 × (60.000 + 55.000) = 6 × 115.000 = Rp690.000.';
+
+        // ==========================================
+        // 3. APPLICATION STATE & PERSISTENCE
+        // ==========================================
+        const STORAGE_KEY = 'math_farm_save_v1';
+
+        const defaultState = {
+            playerName: '',
+            coins: 100,
+            xp: 0,
+            level: 1,
+            activeTab: 'beranda',
+            currentMissionIdx: 0,
+            completedMissions: {}, // { missionId: selectedOptionIndex }
+            plots: [
+                { id: 1, name: 'Ladang 1', unlocked: true, unlockCost: 0, crop: 'jagung', stage: 3 }, // stage: 0 empty, 1 seed, 2 sprout, 3 ready
+                { id: 2, name: 'Ladang 2', unlocked: true, unlockCost: 0, crop: 'stroberi', stage: 2 },
+                { id: 3, name: 'Ladang 3', unlocked: false, unlockCost: 90, crop: null, stage: 0 },
+                { id: 4, name: 'Ladang 4', unlocked: false, unlockCost: 140, crop: null, stage: 0 },
+                { id: 5, name: 'Kebun Buah', unlocked: false, unlockCost: 200, crop: null, stage: 0 },
+                { id: 6, name: 'Lahan Emas', unlocked: false, unlockCost: 280, crop: null, stage: 0 }
+            ],
+            unlockedDecorations: [],
+            animalsFedCount: 0,
+            reflections: {
+                q1: '',
+                q2: '',
+                q3: '',
+                submitted: false
+            }
+        };
+
+        let gameState = JSON.parse(JSON.stringify(defaultState));
+
+        function loadSavedGame() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    gameState = Object.assign({}, defaultState, parsed);
+                    if (gameState.playerName) {
+                        document.getElementById('player-name-input').value = gameState.playerName;
+                        handleNameInput(gameState.playerName);
+                        document.getElementById('saved-progress-hint').classList.remove('hidden');
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal memuat data tersimpan:', e);
+            }
+        }
+
+        function saveGame() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+            } catch (e) {
+                // Ignore storage quota issues
+            }
+        }
+
+        // ==========================================
+        // 4. WELCOME & NAVIGATION HANDLERS
+        // ==========================================
+        function handleNameInput(val) {
+            const trimmed = val.trim();
+            const greetingEl = document.getElementById('personal-greeting');
+            if (trimmed.length > 0) {
+                greetingEl.textContent = `Selamat datang di Math Farm, Petani ${trimmed}!`;
+            } else {
+                greetingEl.textContent = `Selamat datang di Math Farm, Petani Hebat!`;
+            }
+        }
+
+        function startGame() {
+            playSound('success');
+            const inputVal = document.getElementById('player-name-input').value.trim();
+            gameState.playerName = inputVal || 'Petani Hebat';
+            saveGame();
+
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            updateAllUI();
+            switchTab(gameState.activeTab || 'beranda');
+            showToast(`Halo Petani ${gameState.playerName}! Ayo kelola kebunmu!`, '🌾');
+        }
+
+        function switchTab(tabName) {
+            playSound('click');
+            gameState.activeTab = tabName;
+            saveGame();
+
+            const tabs = ['beranda', 'materi', 'misi', 'refleksi'];
+            tabs.forEach(t => {
+                const section = document.getElementById(`tab-${t}`);
+                if (section) {
+                    section.classList.toggle('hidden', t !== tabName);
+                }
+            });
+
+            // Update Portrait Bottom Nav Active Styles
+            document.querySelectorAll('.nav-btn-p').forEach(btn => {
+                const isActive = btn.getAttribute('data-nav') === tabName;
+                if (isActive) {
+                    btn.className = 'nav-btn-p flex-1 py-1.5 mx-1 rounded-xl flex flex-col items-center justify-center bg-amber-300 text-amber-950 font-extrabold text-xs border-2 border-amber-700 shadow';
+                } else {
+                    btn.className = 'nav-btn-p flex-1 py-1.5 mx-1 rounded-xl flex flex-col items-center justify-center text-amber-100 font-extrabold text-xs';
+                }
+            });
+
+            // Update Landscape Side Nav Active Styles
+            document.querySelectorAll('.nav-btn-l').forEach(btn => {
+                const isActive = btn.getAttribute('data-nav') === tabName;
+                if (isActive) {
+                    btn.className = 'nav-btn-l game-btn w-full py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center gap-2.5 text-left bg-amber-300 text-amber-950 border-2 border-amber-700 shadow';
+                } else {
+                    btn.className = 'nav-btn-l game-btn w-full py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center gap-2.5 text-left bg-amber-900/60 text-amber-100 border-2 border-amber-700/60';
+                }
+            });
+
+            if (tabName === 'materi') updatePlantSimulator();
+            if (tabName === 'misi') renderMissionTab();
+            if (tabName === 'refleksi') renderReflectionTab();
+        }
+
+        // ==========================================
+        // 5. HUD, REWARDS & FLOATING PARTICLES
+        // ==========================================
+        function addRewards(coinsEarned, xpEarned, sourceEl) {
+            gameState.coins += coinsEarned;
+            gameState.xp += xpEarned;
+
+            // Level up every 100 XP
+            const newLevel = Math.floor(gameState.xp / 100) + 1;
+            if (newLevel > gameState.level) {
+                gameState.level = newLevel;
+                showToast(`NAIK LEVEL! Sekarang kamu Petani Level ${gameState.level}!`, '🎉');
+            }
+
+            if (sourceEl) {
+                spawnFloatingParticle(sourceEl, `+${coinsEarned} 🪙  +${xpEarned} XP`);
+            }
+
+            saveGame();
+            updateHUD();
+        }
+
+        function spawnFloatingParticle(targetEl, text) {
+            const rect = targetEl.getBoundingClientRect();
+            const badge = document.createElement('div');
+            badge.className = 'floating-reward text-yellow-300 text-sm sm:text-base bg-amber-950/90 px-3 py-1 rounded-full border border-yellow-400';
+            badge.textContent = text;
+            badge.style.left = `${Math.min(window.innerWidth - 160, Math.max(16, rect.left + rect.width / 2 - 60))}px`;
+            badge.style.top = `${Math.max(20, rect.top)}px`;
+            document.body.appendChild(badge);
+            setTimeout(() => badge.remove(), 1450);
+        }
+
+        function showToast(msg, icon = '✨') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-text').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3000);
+        }
+
+        function updateHUD() {
+            const correctCount = Object.entries(gameState.completedMissions).filter(([id, ansIdx]) => {
+                const m = MISSIONS_DATA.find(item => item.id === Number(id));
+                return m && m.answerIndex === ansIdx;
+            }).length;
+
+            const xpInLevel = gameState.xp % 100;
+
+            // Portrait HUD
+            document.getElementById('hud-name-p').textContent = gameState.playerName;
+            document.getElementById('hud-level-p').textContent = gameState.level;
+            document.getElementById('hud-xp-bar-p').style.width = `${Math.max(8, xpInLevel)}%`;
+            document.getElementById('hud-coins-p').textContent = gameState.coins;
+            document.getElementById('hud-correct-p').textContent = `${correctCount}/12`;
+
+            // Landscape HUD
+            document.getElementById('hud-name-l').textContent = gameState.playerName;
+            document.getElementById('hud-level-l').textContent = gameState.level;
+            document.getElementById('hud-xp-text-l').textContent = `${xpInLevel}/100 XP`;
+            document.getElementById('hud-xp-bar-l').style.width = `${Math.max(8, xpInLevel)}%`;
+            document.getElementById('hud-coins-l').textContent = gameState.coins;
+            document.getElementById('hud-correct-l').textContent = `${correctCount}/12`;
+
+            // Farm Title & Shop Balance
+            document.getElementById('farm-owner-title').textContent = `• Petani ${gameState.playerName}`;
+            const shopCoinEl = document.getElementById('shop-coin-balance');
+            if (shopCoinEl) shopCoinEl.textContent = gameState.coins;
+        }
+
+        function updateAllUI() {
+            updateHUD();
+            renderFarmPlots();
+            renderQuickShopAndNextMission();
+            renderMissionTab();
+            renderReflectionTab();
+        }
+
+        // ==========================================
+        // 6. BERANDA: FARM PLOTS, ANIMALS & SHOP
+        // ==========================================
+        function renderFarmPlots() {
+            const grid = document.getElementById('farm-plots-grid');
+            const unlockedCount = gameState.plots.filter(p => p.unlocked).length;
+            document.getElementById('unlocked-plots-count').textContent = unlockedCount;
+
+            // Update Decorations Display
+            const decoEl = document.getElementById('farm-decorations-display');
+            if (gameState.unlockedDecorations.length === 0) {
+                decoEl.textContent = '🌻 🪵 (Beli di Toko)';
+            } else {
+                const emojis = gameState.unlockedDecorations.map(id => {
+                    const found = DECORATIONS_CATALOG.find(d => d.id === id);
+                    return found ? found.emoji : '';
+                }).join(' ');
+                decoEl.textContent = `🌻 ${emojis}`;
+            }
+
+            grid.innerHTML = gameState.plots.map(plot => {
+                if (!plot.unlocked) {
+                    return `
+                        <div onclick="unlockPlot(${plot.id}, this)" class="soil-locked cursor-pointer p-3.5 rounded-2xl flex flex-col items-center justify-center text-center min-h-[135px] transition hover:brightness-105">
+                            <div class="text-2xl mb-1">🔒</div>
+                            <div class="font-display font-bold text-sm text-white drop-shadow">${plot.name}</div>
+                            <span class="mt-1.5 bg-amber-400 text-amber-950 border-2 border-amber-800 px-3 py-1 rounded-xl text-xs font-extrabold shadow">
+                                Buka: 🪙 ${plot.unlockCost}
+                            </span>
+                        </div>
+                    `;
+                }
+
+                // Plot is unlocked
+                if (!plot.crop || plot.stage === 0) {
+                    return `
+                        <div onclick="plantDefaultSeed(${plot.id}, this)" class="soil-plot cursor-pointer p-3.5 flex flex-col items-center justify-center text-center min-h-[135px] text-amber-100">
+                            <div class="text-xs font-extrabold bg-amber-950/70 px-2.5 py-0.5 rounded-full mb-1.5">${plot.name} • Kosong</div>
+                            <div class="text-3xl mb-1">🟫</div>
+                            <span class="bg-green-600 text-white border border-green-300 px-3 py-1 rounded-xl text-xs font-extrabold">
+                                + Tanam Bibit (🪙 15)
+                            </span>
+                        </div>
+                    `;
+                }
+
+                const cropInfo = CROPS[plot.crop] || CROPS.jagung;
+                let stageVisual = '🌱';
+                let stageLabel = 'Tumbuh (Tahap 1/3)';
+                let actionBadge = 'Siram / Kerjakan Misi';
+                let animClass = '';
+
+                if (plot.stage === 2) {
+                    stageVisual = '🌿';
+                    stageLabel = 'Berbunga (Tahap 2/3)';
+                    actionBadge = 'Pupuk (+1 Tahap)';
+                } else if (plot.stage >= 3) {
+                    stageVisual = cropInfo.icon;
+                    stageLabel = 'SIAP PANEN!';
+                    actionBadge = `Panen +${cropInfo.harvestCoins} 🪙`;
+                    animClass = 'crop-ready';
+                }
+
+                return `
+                    <div onclick="interactPlot(${plot.id}, this)" class="soil-plot cursor-pointer p-3.5 flex flex-col items-center justify-between text-center min-h-[135px] text-white relative">
+                        <div class="w-full flex items-center justify-between text-[11px] font-extrabold">
+                            <span class="bg-amber-950/75 px-2 py-0.5 rounded-full">${plot.name}</span>
+                            <span class="${plot.stage >= 3 ? 'bg-yellow-400 text-amber-950' : 'bg-green-800 text-green-100'} px-2 py-0.5 rounded-full">${stageLabel}</span>
+                        </div>
+                        <div class="text-4xl sm:text-5xl my-1 ${animClass}">${stageVisual}</div>
+                        <div class="w-full">
+                            <div class="text-xs font-bold text-amber-100 mb-1">${cropInfo.name}</div>
+                            <span class="inline-block w-full ${plot.stage >= 3 ? 'btn-amber' : 'btn-green'} py-1 px-2 rounded-xl text-xs font-extrabold">
+                                ${actionBadge}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function unlockPlot(plotId, el) {
+            const plot = gameState.plots.find(p => p.id === plotId);
+            if (!plot || plot.unlocked) return;
+
+            if (gameState.coins < plot.unlockCost) {
+                playSound('wrong');
+                showToast(`Koin belum cukup! Butuh ${plot.unlockCost} 🪙. Jawab misi untuk dapat koin!`, '🪙');
+                return;
+            }
+
+            playSound('coin');
+            gameState.coins -= plot.unlockCost;
+            plot.unlocked = true;
+            plot.crop = 'jagung';
+            plot.stage = 1;
+            saveGame();
+            updateAllUI();
+            spawnFloatingParticle(el, `${plot.name} Terbuka!`);
+            showToast(`Berhasil membuka ${plot.name}!`, '🎉');
+        }
+
+        function plantDefaultSeed(plotId, el) {
+            const plot = gameState.plots.find(p => p.id === plotId);
+            if (!plot) return;
+
+            if (gameState.coins < 15) {
+                playSound('wrong');
+                showToast('Koin tidak cukup untuk membeli bibit (15 🪙). Selesaikan misi dulu!', '🌱');
+                return;
+            }
+
+            playSound('click');
+            gameState.coins -= 15;
+            plot.crop = 'jagung';
+            plot.stage = 1;
+            saveGame();
+            updateAllUI();
+            showToast(`Bibit Jagung ditanam di ${plot.name}!`, '🌱');
+        }
+
+        function interactPlot(plotId, el) {
+            const plot = gameState.plots.find(p => p.id === plotId);
+            if (!plot || !plot.unlocked) return;
+
+            const cropInfo = CROPS[plot.crop] || CROPS.jagung;
+
+            if (plot.stage >= 3) {
+                // Harvest!
+                playSound('coin');
+                plot.crop = null;
+                plot.stage = 0;
+                addRewards(cropInfo.harvestCoins, cropInfo.harvestXp, el);
+                renderFarmPlots();
+                renderQuickShopAndNextMission();
+                showToast(`Panen ${cropInfo.name} berhasil! +${cropInfo.harvestCoins} Koin!`, cropInfo.icon);
+            } else {
+                // Grow 1 stage
+                playSound('click');
+                plot.stage += 1;
+                saveGame();
+                renderFarmPlots();
+                showToast(`${cropInfo.name} tumbuh semakin subur!`, '🌿');
+            }
+        }
+
+        function interactAnimals() {
+            playSound('success');
+            gameState.animalsFedCount += 1;
+            addRewards(10, 10, null);
+            document.getElementById('animal-subtext').textContent = `Kenyang! (${gameState.animalsFedCount}x diberi pakan)`;
+            showToast('Ayam & Sapi senang diberi makan! +10 🪙 +10 XP', '🐄');
+        }
+
+        function renderQuickShopAndNextMission() {
+            // Quick Shop
+            const quickShopEl = document.getElementById('quick-shop-items');
+            const nextLockedPlot = gameState.plots.find(p => !p.unlocked);
+
+            let shopHtml = '';
+            if (nextLockedPlot) {
+                shopHtml += `
+                    <button onclick="unlockPlot(${nextLockedPlot.id}, this)" class="game-btn bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 p-2 rounded-xl text-left flex items-center gap-2">
+                        <span class="text-2xl">🏞️</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold text-amber-950 truncate">Buka ${nextLockedPlot.name}</div>
+                            <div class="text-[11px] font-black text-amber-700">🪙 ${nextLockedPlot.unlockCost} Koin</div>
+                        </div>
+                    </button>
+                `;
+            } else {
+                shopHtml += `
+                    <div class="bg-green-100 border-2 border-green-400 p-2 rounded-xl flex items-center gap-2">
+                        <span class="text-2xl">🌟</span>
+                        <div class="text-xs font-extrabold text-green-900">Semua 6 Ladang Terbuka!</div>
+                    </div>
+                `;
+            }
+
+            shopHtml += `
+                <button onclick="buySeedForEmptyPlot('stroberi', this)" class="game-btn bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 p-2 rounded-xl text-left flex items-center gap-2">
+                    <span class="text-2xl">🍓</span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-rose-950 truncate">Bibit Stroberi</div>
+                        <div class="text-[11px] font-black text-rose-700">🪙 25 (Panen 55)</div>
+                    </div>
+                </button>
+            `;
+            quickShopEl.innerHTML = shopHtml;
+
+            // Next Unanswered Mission Preview
+            const nextMission = MISSIONS_DATA.find(m => gameState.completedMissions[m.id] === undefined) || MISSIONS_DATA[0];
+            document.getElementById('next-mission-diff').textContent = nextMission.difficulty;
+            document.getElementById('next-mission-preview').textContent = `Misi #${nextMission.id}: ${nextMission.question.slice(0, 95)}...`;
+        }
+
+        function buySeedForEmptyPlot(cropKey, btnEl) {
+            const crop = CROPS[cropKey];
+            const emptyPlot = gameState.plots.find(p => p.unlocked && (!p.crop || p.stage === 0));
+
+            if (!emptyPlot) {
+                playSound('wrong');
+                showToast('Tidak ada ladang kosong! Panen dulu atau buka ladang baru.', '🚜');
+                return;
+            }
+            if (gameState.coins < crop.seedCost) {
+                playSound('wrong');
+                showToast(`Koin kurang! Butuh ${crop.seedCost} 🪙.`, '🪙');
+                return;
+            }
+
+            playSound('coin');
+            gameState.coins -= crop.seedCost;
+            emptyPlot.crop = cropKey;
+            emptyPlot.stage = 1;
+            saveGame();
+            updateAllUI();
+            if (btnEl) spawnFloatingParticle(btnEl, `Tanam ${crop.name}!`);
+            showToast(`Berhasil menanam ${crop.name} di ${emptyPlot.name}!`, crop.icon);
+        }
+
+        function buyDecoration(decoId) {
+            const deco = DECORATIONS_CATALOG.find(d => d.id === decoId);
+            if (!deco) return;
+
+            if (gameState.unlockedDecorations.includes(decoId)) {
+                showToast('Dekorasi ini sudah terpasang di kebunmu!', '✨');
+                return;
+            }
+            if (gameState.coins < deco.price) {
+                playSound('wrong');
+                showToast(`Koin belum cukup! Butuh ${deco.price} 🪙.`, '🪙');
+                return;
+            }
+
+            playSound('success');
+            gameState.coins -= deco.price;
+            gameState.unlockedDecorations.push(decoId);
+            saveGame();
+            updateAllUI();
+            openShopModal(); // refresh shop view
+            showToast(`${deco.name} berhasil dipasang di kebun!`, deco.emoji);
+        }
+
+        function openShopModal() {
+            playSound('click');
+            document.getElementById('shop-coin-balance').textContent = gameState.coins;
+            const container = document.getElementById('shop-items-container');
+
+            // 1. Seeds Section
+            const seedsHtml = Object.values(CROPS).map(c => `
+                <div class="bg-white border-2 border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-3xl">${c.icon}</span>
+                        <div>
+                            <div class="font-extrabold text-sm text-amber-950">${c.name}</div>
+                            <div class="text-xs font-bold text-green-700">Hasil Panen: +${c.harvestCoins} 🪙 & +${c.harvestXp} XP</div>
+                        </div>
+                    </div>
+                    <button onclick="buySeedForEmptyPlot('${c.id}', this)" class="game-btn btn-green px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">
+                        Tanam (🪙 ${c.seedCost})
+                    </button>
+                </div>
+            `).join('');
+
+            // 2. Land Expansion Section
+            const plotsHtml = gameState.plots.filter(p => p.id >= 3).map(p => `
+                <div class="bg-white border-2 border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-3xl">${p.unlocked ? '✅' : '🏞️'}</span>
+                        <div>
+                            <div class="font-extrabold text-sm text-amber-950">${p.name}</div>
+                            <div class="text-xs font-bold text-stone-600">Menambah kapasitas tanam kebun</div>
+                        </div>
+                    </div>
+                    ${p.unlocked
+                        ? `<span class="text-xs font-extrabold text-green-700 bg-green-100 px-3 py-1 rounded-xl">Sudah Terbuka</span>`
+                        : `<button onclick="unlockPlot(${p.id}, this); openShopModal();" class="game-btn btn-amber px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">Buka (🪙 ${p.unlockCost})</button>`
+                    }
+                </div>
+            `).join('');
+
+            // 3. Decorations Section
+            const decoHtml = DECORATIONS_CATALOG.map(d => {
+                const owned = gameState.unlockedDecorations.includes(d.id);
+                return `
+                    <div class="bg-white border-2 border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-3xl">${d.emoji}</span>
+                            <div>
+                                <div class="font-extrabold text-sm text-amber-950">${d.name}</div>
+                                <div class="text-xs font-bold text-stone-600">${d.desc}</div>
+                            </div>
+                        </div>
+                        ${owned
+                            ? `<span class="text-xs font-extrabold text-blue-700 bg-blue-100 px-3 py-1 rounded-xl">Terpasang</span>`
+                            : `<button onclick="buyDecoration('${d.id}')" class="game-btn btn-blue px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">Beli (🪙 ${d.price})</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div>
+                    <h4 class="font-display font-bold text-base text-amber-900 mb-2">🌱 Bibit Tanaman Unggul (Ditanam di Ladang Kosong)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${seedsHtml}</div>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold text-base text-amber-900 mb-2">🗺️ Perluasan Lahan Pertanian</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${plotsHtml}</div>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold text-base text-amber-900 mb-2">✨ Dekorasi & Fasilitas Kebun</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${decoHtml}</div>
+                </div>
+            `;
+
+            document.getElementById('shop-modal').classList.remove('hidden');
+        }
+
+        function closeShopModal() {
+            playSound('click');
+            document.getElementById('shop-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 7. MATERI: BUKU PANDUAN & SIMULATOR
+        // ==========================================
+        function setBookPage(pageNum) {
+            playSound('click');
+            [1, 2, 3].forEach(p => {
+                document.getElementById(`book-page-${p}`).classList.toggle('hidden', p !== pageNum);
+                const btn = document.getElementById(`book-btn-${p}`);
+                if (p === pageNum) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-400 text-amber-950 transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-amber-100 hover:bg-amber-800 transition';
+                }
+            });
+            if (pageNum === 1) updatePlantSimulator();
+        }
+
+        function updatePlantSimulator() {
+            const a = parseInt(document.getElementById('sim-a').value, 10);
+            const b = parseInt(document.getElementById('sim-b').value, 10);
+            const n = parseInt(document.getElementById('sim-n').value, 10);
+
+            document.getElementById('sim-a-label').textContent = `${a} tanaman`;
+            document.getElementById('sim-b-label').textContent = `+${b} tanaman`;
+            document.getElementById('sim-n-label').textContent = `${n} hari`;
+
+            const un = a + (n - 1) * b;
+            const sn = (n / 2) * (2 * a + (n - 1) * b);
+
+            document.getElementById('sim-sub-n1').textContent = n;
+            document.getElementById('sim-sub-n2').textContent = n;
+            document.getElementById('sim-un-val').textContent = un;
+            document.getElementById('sim-sn-val').textContent = sn;
+
+            const barsContainer = document.getElementById('sim-visual-bars');
+            let barsHtml = '';
+            const terms = [];
+
+            for (let i = 1; i <= n; i++) {
+                const count = a + (i - 1) * b;
+                terms.push(count);
+                const emojis = '🌽'.repeat(Math.min(count, 24));
+                barsHtml += `
+                    <div class="bg-white border-2 ${i === n ? 'border-purple-500 ring-2 ring-purple-200' : 'border-green-400'} rounded-xl p-2.5 flex flex-col justify-between text-center shadow-xs">
+                        <div class="text-[11px] font-extrabold text-green-800">Hari ke-${i} (U${i})</div>
+                        <div class="my-1.5 text-sm leading-tight break-words min-h-[38px] flex items-center justify-center">${emojis}</div>
+                        <div class="font-display font-bold text-sm text-amber-950 bg-amber-100 rounded-lg py-0.5">
+                            ${count} tanaman ${i > 1 ? `<span class="text-[10px] text-green-700">(+${b})</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            barsContainer.innerHTML = barsHtml;
+
+            document.getElementById('sim-formula-breakdown').innerHTML = `
+                <div>• Barisan yang terbentuk: <span class="text-green-800 font-black">${terms.join(', ')}</span> (beda tetap b = +${b})</div>
+                <div>• Suku ke-${n}: U${n} = ${a} + (${n} − 1)×${b} = <strong>${un} tanaman</strong></div>
+                <div>• Total ${n} hari: S${n} = ${n}/2 × (${a} + ${un}) = <strong>${sn} tanaman</strong></div>
+            `;
+        }
+
+        // ==========================================
+        // 8. MISI / LATSOL (12 SOAL BERTINGKAT)
+        // ==========================================
+        function renderMissionTab() {
+            const totalAnswered = Object.keys(gameState.completedMissions).length;
+            const correctCount = Object.entries(gameState.completedMissions).filter(([id, ansIdx]) => {
+                const m = MISSIONS_DATA.find(item => item.id === Number(id));
+                return m && m.answerIndex === ansIdx;
+            }).length;
+
+            const finalScore = Math.round((correctCount / MISSIONS_DATA.length) * 100);
+            document.getElementById('latsol-score-display').textContent = finalScore;
+            document.getElementById('latsol-count-display').textContent = totalAnswered;
+
+            // Render 12 selector buttons
+            const selectorBar = document.getElementById('mission-selector-bar');
+            selectorBar.innerHTML = MISSIONS_DATA.map((m, idx) => {
+                const userAns = gameState.completedMissions[m.id];
+                const isCurrent = idx === gameState.currentMissionIdx;
+                let bgClass = 'bg-amber-100 text-amber-950 border-amber-400';
+
+                if (userAns !== undefined) {
+                    if (userAns === m.answerIndex) {
+                        bgClass = 'bg-green-500 text-white border-green-800';
+                    } else {
+                        bgClass = 'bg-rose-500 text-white border-rose-800';
+                    }
+                }
+                if (isCurrent) {
+                    bgClass += ' ring-3 ring-yellow-300 scale-105';
+                }
+
+                return `
+                    <button onclick="selectMission(${idx})" class="game-btn py-1.5 rounded-xl font-extrabold text-xs border-2 ${bgClass}">
+                        ${m.id}
+                    </button>
+                `;
+            }).join('');
+
+            // Render Current Active Mission
+            const mission = MISSIONS_DATA[gameState.currentMissionIdx];
+            document.getElementById('mission-icon').textContent = mission.icon;
+            document.getElementById('mission-number-badge').textContent = `Misi #${mission.id} dari 12`;
+            document.getElementById('mission-activity-title').textContent = mission.activity;
+            document.getElementById('mission-reward-coins').textContent = mission.coins;
+            document.getElementById('mission-reward-xp').textContent = mission.xp;
+            document.getElementById('mission-question-text').textContent = mission.question;
+
+            const diffBadge = document.getElementById('mission-diff-badge');
+            diffBadge.textContent = mission.difficulty;
+            if (mission.difficulty === 'Mudah') diffBadge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-green-500 text-white';
+            else if (mission.difficulty === 'Sedang') diffBadge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950';
+            else diffBadge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-600 text-white';
+
+            const userSelected = gameState.completedMissions[mission.id];
+            const isAnswered = userSelected !== undefined;
+            const letters = ['A', 'B', 'C', 'D'];
+
+            const optionsGrid = document.getElementById('mission-options-grid');
+            optionsGrid.innerHTML = mission.options.map((optText, optIdx) => {
+                let btnStyle = 'bg-white hover:bg-amber-100 border-amber-400 text-amber-950';
+                if (isAnswered) {
+                    if (optIdx === mission.answerIndex) {
+                        btnStyle = 'bg-green-100 border-green-600 text-green-950 ring-2 ring-green-400';
+                    } else if (optIdx === userSelected) {
+                        btnStyle = 'bg-rose-100 border-rose-600 text-rose-950';
+                    } else {
+                        btnStyle = 'bg-stone-100 border-stone-300 text-stone-500 opacity-75';
+                    }
+                }
+
+                return `
+                    <button
+                        onclick="submitMissionAnswer(${optIdx}, this)"
+                        ${isAnswered ? 'disabled' : ''}
+                        class="game-btn p-3.5 rounded-2xl border-3 text-left font-bold text-sm sm:text-base flex items-center gap-3 transition ${btnStyle}"
+                    >
+                        <span class="w-8 h-8 rounded-xl bg-amber-500 text-white font-black flex items-center justify-center shrink-0">
+                            ${letters[optIdx]}
+                        </span>
+                        <span>${optText}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Feedback Box
+            const feedbackBox = document.getElementById('mission-feedback-box');
+            if (isAnswered) {
+                const isCorrect = userSelected === mission.answerIndex;
+                feedbackBox.classList.remove('hidden');
+                if (isCorrect) {
+                    feedbackBox.className = 'mt-4 p-4 rounded-2xl border-2 bg-green-50 border-green-500 text-green-950';
+                    document.getElementById('feedback-icon').textContent = '🎉';
+                    document.getElementById('feedback-title').textContent = `Benar Sekali! (+${mission.coins} Koin, +${mission.xp} XP)`;
+                } else {
+                    feedbackBox.className = 'mt-4 p-4 rounded-2xl border-2 bg-rose-50 border-rose-500 text-rose-950';
+                    document.getElementById('feedback-icon').textContent = '💡';
+                    document.getElementById('feedback-title').textContent = `Kurang Tepat! Jawaban benar: ${letters[mission.answerIndex]}. ${mission.options[mission.answerIndex]}`;
+                }
+                document.getElementById('feedback-explanation').textContent = `Pembahasan: ${mission.explanation}`;
+
+                const nextBtn = document.getElementById('next-mission-btn');
+                if (gameState.currentMissionIdx >= MISSIONS_DATA.length - 1) {
+                    nextBtn.textContent = 'Lihat Refleksi & Skor Akhir 🏆';
+                } else {
+                    nextBtn.textContent = 'Misi Berikutnya ➡️';
+                }
+            } else {
+                feedbackBox.classList.add('hidden');
+            }
+        }
+
+        function selectMission(idx) {
+            playSound('click');
+            gameState.currentMissionIdx = idx;
+            saveGame();
+            renderMissionTab();
+        }
+
+        function submitMissionAnswer(selectedIdx, btnEl) {
+            const mission = MISSIONS_DATA[gameState.currentMissionIdx];
+            if (gameState.completedMissions[mission.id] !== undefined) return;
+
+            gameState.completedMissions[mission.id] = selectedIdx;
+            const isCorrect = selectedIdx === mission.answerIndex;
+
+            if (isCorrect) {
+                playSound('success');
+                addRewards(mission.coins, mission.xp, btnEl);
+
+                // Also advance 1 unlocked crop stage on the farm as bonus!
+                const growingPlot = gameState.plots.find(p => p.unlocked && p.crop && p.stage < 3);
+                if (growingPlot) {
+                    growingPlot.stage += 1;
+                }
+                showToast(`Jawaban Benar! +${mission.coins} Koin & Tanaman tumbuh!`, '🌟');
+            } else {
+                playSound('wrong');
+                // Consolation 10 XP for trying
+                addRewards(0, 10, null);
+                showToast('Ups, masih salah! Pelajari pembahasannya ya.', '📖');
+            }
+
+            saveGame();
+            updateAllUI();
+        }
+
+        function goToNextMission() {
+            playSound('click');
+            if (gameState.currentMissionIdx < MISSIONS_DATA.length - 1) {
+                gameState.currentMissionIdx += 1;
+                saveGame();
+                renderMissionTab();
+            } else {
+                switchTab('refleksi');
+            }
+        }
+
+        // ==========================================
+        // 9. REFLEKSI & SERTIFIKAT PETANI
+        // ==========================================
+        function renderReflectionTab() {
+            const correctCount = Object.entries(gameState.completedMissions).filter(([id, ansIdx]) => {
+                const m = MISSIONS_DATA.find(item => item.id === Number(id));
+                return m && m.answerIndex === ansIdx;
+            }).length;
+            const finalScore = Math.round((correctCount / MISSIONS_DATA.length) * 100);
+            const unlockedPlots = gameState.plots.filter(p => p.unlocked).length;
+
+            document.getElementById('ref-player-level').textContent = `${gameState.playerName} (Lv.${gameState.level})`;
+            document.getElementById('ref-score').textContent = `${finalScore} (${correctCount}/12)`;
+            document.getElementById('ref-coins-xp').textContent = `${gameState.coins} 🪙 | ${gameState.xp} XP`;
+            document.getElementById('ref-farm-items').textContent = `${unlockedPlots} Lahan, ${gameState.unlockedDecorations.length} Dekorasi`;
+
+            document.getElementById('ref-q1').value = gameState.reflections.q1 || '';
+            document.getElementById('ref-q2').value = gameState.reflections.q2 || '';
+            document.getElementById('ref-q3').value = gameState.reflections.q3 || '';
+
+            if (gameState.reflections.submitted) {
+                renderCertificatePreview(finalScore, correctCount);
+            }
+        }
+
+        function saveReflectionAndShowCertificate() {
+            const q1 = document.getElementById('ref-q1').value.trim();
+            const q2 = document.getElementById('ref-q2').value.trim();
+            const q3 = document.getElementById('ref-q3').value.trim();
+
+            if (!q1 || !q2 || !q3) {
+                playSound('wrong');
+                showToast('Mohon isi ketiga kolom refleksi pembelajaran terlebih dahulu ya!', '✍️');
+                return;
+            }
+
+            playSound('success');
+            gameState.reflections = { q1, q2, q3, submitted: true };
+            saveGame();
+
+            const correctCount = Object.entries(gameState.completedMissions).filter(([id, ansIdx]) => {
+                const m = MISSIONS_DATA.find(item => item.id === Number(id));
+                return m && m.answerIndex === ansIdx;
+            }).length;
+            const finalScore = Math.round((correctCount / MISSIONS_DATA.length) * 100);
+
+            renderCertificatePreview(finalScore, correctCount);
+            showToast('Refleksi tersimpan! Sertifikat Petani berhasil dibuat!', '🏆');
+        }
+
+        function renderCertificatePreview(finalScore, correctCount) {
+            const certCard = document.getElementById('certificate-card');
+            certCard.classList.remove('hidden');
+
+            document.getElementById('cert-name').textContent = gameState.playerName;
+            document.getElementById('cert-stats').textContent =
+                `Level Petani ${gameState.level} • Skor LATSOL: ${finalScore}/100 (${correctCount}/12 Soal Benar) • Total ${gameState.xp} XP`;
+
+            document.getElementById('cert-reflections-summary').innerHTML = `
+                <div><strong>1. Pemahaman Konsep:</strong> ${escapeHtml(gameState.reflections.q1)}</div>
+                <div><strong>2. Bagian yang Masih Perlu Dilatih:</strong> ${escapeHtml(gameState.reflections.q2)}</div>
+                <div><strong>3. Penerapan Sehari-hari:</strong> ${escapeHtml(gameState.reflections.q3)}</div>
+            `;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function resetGameConfirm() {
+            localStorage.removeItem(STORAGE_KEY);
+            gameState = JSON.parse(JSON.stringify(defaultState));
+            document.getElementById('certificate-card').classList.add('hidden');
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            document.getElementById('player-name-input').value = '';
+            document.getElementById('saved-progress-hint').classList.add('hidden');
+            handleNameInput('');
+            showToast('Data permainan telah diatur ulang.', '🔄');
+        }
+
+        // ==========================================
+        // 10. INITIALIZATION & ORIENTATION LISTENER
+        // ==========================================
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                updateAllUI();
+            }, 150);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedGame();
+            updatePlantSimulator();
+        });
+    </script>
+</body>
+</html>
